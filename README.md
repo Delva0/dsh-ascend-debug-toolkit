@@ -19,7 +19,7 @@ dsh plugin --profile web add github:Delva0/dsh-ascend-debug-toolkit
 
 | Component | Default | Summary |
 | --- | :---: | --- |
-| **Stealth Better Grep** (`better-grep`) | ON | GNU-compatible ripgrep-backed `rg`/`grep`/`egrep`/`fgrep` shim with transparent compressed/NUL log search, cross-repo balanced output, and unified shell search routing. |
+| **Stealth Better Grep** (`better-grep`) | ON | Ripgrep-backed `rg`/`grep`/`egrep`/`fgrep` shim and in-place enhancement of DSH's native `grep` tool (preserving native `glob`) with compressed/NUL log search, 800-byte line previews, and cross-repo balanced output. |
 | **Persistent Session `/tmp`** (`persistent-tmp`) | ON | Per-session persistent scratch storage across commands while keeping read-only mode strictly unchanged. |
 | **JIT Hints** (`jit-hint`) | ON | Per-session, one-shot on-demand command steering with independent per-rule toggles on its detail page. |
 | **Read-Only Source Stack** (`ascend-source-stack`) | OFF | Single parent directory managing full-history source repositories (`repos/`) and zero-weight model metadata (`models/`), with native folder picking and one-click sync/update. |

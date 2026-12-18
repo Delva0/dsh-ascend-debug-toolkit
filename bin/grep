@@ -456,8 +456,34 @@ def _stdin_is_piped() -> bool:
     return False
 
 
+def _truncate_utf8_bytes(data: bytes, max_bytes: int) -> bytes:
+    """Truncate raw bytes at a valid UTF-8 character boundary within `max_bytes`."""
+    if max_bytes <= 0 or len(data) <= max_bytes:
+        return data
+    cut = data[:max_bytes]
+    # Trim any trailing incomplete UTF-8 multi-byte sequence (continuation bytes 0x80..0xBF or unfinished lead byte).
+    i = len(cut) - 1
+    while i >= 0 and (cut[i] & 0xC0) == 0x80:
+        i -= 1
+    if i >= 0:
+        lead = cut[i]
+        if lead < 0x80:
+            need = 1
+        elif (lead & 0xE0) == 0xC0:
+            need = 2
+        elif (lead & 0xF0) == 0xE0:
+            need = 3
+        elif (lead & 0xF8) == 0xF0:
+            need = 4
+        else:
+            need = 0
+        if need == 0 or (len(cut) - i) < need:
+            cut = cut[:i]
+    return cut
+
+
 def _truncate_nul_line_bytes(raw_ln: bytes, max_cols: int, *, use_null: bool, is_plain_content: bool = True) -> bytes:
-    """Strip stray NUL bytes BEFORE applying max_columns truncation so leading NULs never destroy payload."""
+    """Strip stray NUL bytes BEFORE applying UTF-8 byte-boundary max_columns truncation so leading NULs never destroy payload."""
     eol = b"\n" if raw_ln.endswith(b"\n") else b""
     body = raw_ln[:-1] if eol else raw_ln
     if body.endswith(b"\r"):
@@ -474,9 +500,7 @@ def _truncate_nul_line_bytes(raw_ln: bytes, max_cols: int, *, use_null: bool, is
     else:
         rest = body.replace(b"\x00", b"")
     if is_plain_content and max_cols > 0 and len(rest) > max_cols:
-        txt = rest.decode("utf-8", errors="replace")
-        if len(txt) > max_cols:
-            rest = (txt[:max_cols] + " [... omitted end of long line]").encode("utf-8")
+        rest = _truncate_utf8_bytes(rest, max_cols) + b" [... omitted end of long line]"
     return prefix + rest + eol
 
 
@@ -2051,7 +2075,18 @@ def parse_gnu_grep_args(argv: list[str], *, allow_relaxed: bool = False) -> dict
     return cfg
 
 
-def _relative_for_bucket(filepath: str, common_prefix: str) -> str:
+def _normalize_search_roots(paths: list[str] | None) -> list[str]:
+    roots: list[str] = []
+    for p in paths or ():
+        norm = p.replace("\\", "/").rstrip("/")
+        if norm and norm not in (".", "./"):
+            roots.append(norm + "/")
+    # Longest root first so nested roots strip cleanly.
+    roots.sort(key=len, reverse=True)
+    return roots
+
+
+def _relative_for_bucket(filepath: str, common_prefix: str, search_roots: list[str] | None = None) -> str:
     norm = filepath.replace("\\", "/")
     idx = norm.find("/repos/")
     if idx != -1:
@@ -2060,6 +2095,9 @@ def _relative_for_bucket(filepath: str, common_prefix: str) -> str:
         return norm[len("repos/") :]
     if norm.startswith("./repos/"):
         return norm[len("./repos/") :]
+    for root_pref in search_roots or ():
+        if norm.startswith(root_pref):
+            return norm[len(root_pref) :].lstrip("/")
     if common_prefix and norm.startswith(common_prefix):
         return norm[len(common_prefix) :].lstrip("/")
     return norm.lstrip("./")
@@ -2177,8 +2215,9 @@ def _emit_stratified_output(stdout_text: str, cfg: dict, used_null: bool) -> Non
             grp.pop()
 
     sorted_paths = sorted(file_groups.keys())
+    search_roots = _normalize_search_roots(cfg.get("paths"))
     common_prefix = _compute_common_dir_prefix(sorted_paths)
-    rel_map = {fp: _relative_for_bucket(fp, common_prefix) for fp in sorted_paths}
+    rel_map = {fp: _relative_for_bucket(fp, common_prefix, search_roots) for fp in sorted_paths}
 
     has_repos_root = any(
         ("/repos/" in fp.replace("\\", "/") or fp.replace("\\", "/").startswith(("repos/", "./repos/")))
@@ -2532,6 +2571,238 @@ def _run_rg_single_file_mode(
     return overall_rc
 
 
+def _parse_rg_null_match_lines(
+    raw: bytes,
+    *,
+    skip_realpaths: set[str] | None = None,
+    strip_nul_and_cap: int = 0,
+) -> list[dict]:
+    """Parse `rg -0 --no-heading --with-filename --line-number --color=never` output into structured matches."""
+    matches: list[dict] = []
+    if not raw:
+        return matches
+    rp_cache: dict[str, bool] = {}
+    for raw_ln in raw.splitlines():
+        if not raw_ln:
+            continue
+        if raw_ln.endswith(b"\r"):
+            raw_ln = raw_ln[:-1]
+        p_idx = raw_ln.find(b"\x00")
+        if p_idx <= 0:
+            continue
+        fp = raw_ln[:p_idx].decode("utf-8", errors="replace")
+        if skip_realpaths:
+            skip = rp_cache.get(fp)
+            if skip is None:
+                try:
+                    skip = os.path.realpath(fp) in skip_realpaths
+                except OSError:
+                    skip = False
+                rp_cache[fp] = skip
+            if skip:
+                continue
+        rest = raw_ln[p_idx + 1 :]
+        if strip_nul_and_cap >= 0 and b"\x00" in rest:
+            rest = rest.replace(b"\x00", b"")
+        c_idx = rest.find(b":")
+        if c_idx <= 0:
+            continue
+        lno_b = rest[:c_idx]
+        if not lno_b.isdigit():
+            continue
+        line_b = rest[c_idx + 1 :]
+        if strip_nul_and_cap > 0 and len(line_b) > strip_nul_and_cap:
+            line_b = _truncate_utf8_bytes(line_b, strip_nul_and_cap) + b" [... omitted end of long line]"
+        matches.append({
+            "path": fp,
+            "lineNumber": int(lno_b),
+            "line": line_b.decode("utf-8", errors="replace"),
+        })
+    return matches
+
+
+def _run_dsh_tool_grep_json(rg_bin: str, argv: list[str]) -> int:
+    """Structured forensic backend for DSH's native `tool:grep` (handles .gz/.bz2/.xz/.zst & NUL logs with rg semantics)."""
+    import json
+
+    pattern: str | None = None
+    target_path: str | None = None
+    include_glob: str | None = None
+    max_columns = DEFAULT_MAX_COLUMNS
+    stderr_max_bytes = 64 * 1024
+
+    for arg in argv:
+        if arg.startswith("--pattern="):
+            pattern = arg[len("--pattern=") :]
+        elif arg.startswith("--path="):
+            target_path = arg[len("--path=") :]
+        elif arg.startswith("--include="):
+            include_glob = arg[len("--include=") :]
+        elif arg.startswith("--max-columns="):
+            try:
+                max_columns = max(0, int(arg[len("--max-columns=") :]))
+            except ValueError:
+                pass
+        elif arg.startswith("--stderr-max-bytes="):
+            try:
+                stderr_max_bytes = max(1024, int(arg[len("--stderr-max-bytes=") :]))
+            except ValueError:
+                pass
+
+    if pattern is None or pattern == "":
+        sys.stdout.write(json.dumps({"matches": [], "exitCode": 2, "stderr": "missing pattern"}))
+        return 0
+
+    search_zip_enabled = _env_flag("ASCEND_BETTER_GREP_SEARCH_ZIP", True)
+    nul_text_enabled = _env_flag("ASCEND_BETTER_GREP_NUL_TEXT", True)
+    targets = [target_path] if target_path is not None else []
+    include_args = [f"--glob={include_glob}"] if include_glob else []
+
+    # Enumerate candidate files respecting stock `tool:grep` `.gitignore` / skip-hidden / `--glob=<include>` rules.
+    nul_files: list[str] = []
+    py_zip_files: list[str] = []
+    explicit_single_file = target_path is not None and os.path.isfile(target_path)
+    if explicit_single_file:
+        p = target_path
+        if search_zip_enabled and _needs_py_decompress(p):
+            py_zip_files.append(p)
+        elif nul_text_enabled and not (search_zip_enabled and _is_compressed_text_target(p)) and _is_mostly_text_with_nul(p, full_scan_nul=True):
+            nul_files.append(p)
+    else:
+        enum_cfg = {"enum_filter_args": list(include_args), "paths": targets, "explicit_paths": bool(targets)}
+        nul_files, py_zip_files = _rg_enumerate_small_tree(
+            rg_bin,
+            enum_cfg,
+            want_nul=nul_text_enabled,
+            want_py_zip=search_zip_enabled,
+        )
+
+    special_realpaths: set[str] = set()
+    for fp in (*nul_files, *py_zip_files):
+        try:
+            special_realpaths.add(os.path.realpath(fp))
+        except OSError:
+            pass
+
+    all_matches: list[dict] = []
+    err_chunks: list[bytes] = []
+    overall_rc = 1
+
+    def _merge_rc(cur: int, nxt: int) -> int:
+        if nxt == 2 or cur == 2:
+            return 2
+        return 0 if (cur == 0 or nxt == 0) else 1
+
+    # Pass 1: standard files (+ native `rg --search-zip` on POSIX for non-py-zip compressed logs, excluding `.tar.*`)
+    skip_pass1 = explicit_single_file and (bool(nul_files) or bool(py_zip_files))
+    is_pattern_err = False
+    if not skip_pass1:
+        p1_argv = [
+            rg_bin,
+            "--no-config",
+            "-0",
+            "--no-heading",
+            "--with-filename",
+            "--line-number",
+            "--color=never",
+        ]
+        if max_columns > 0:
+            p1_argv.extend([f"--max-columns={max_columns}", "--max-columns-preview"])
+        allow_rg_zip = search_zip_enabled and not IS_WIN and not (
+            explicit_single_file and target_path is not None and any(target_path.lower().endswith(ext) for ext in _SKIP_ARCHIVE_EXTS)
+        )
+        if allow_rg_zip:
+            p1_argv.append("--search-zip")
+            for ext in _SKIP_ARCHIVE_EXTS:
+                p1_argv.append(f"--glob=!*{ext}")
+        p1_argv.extend(include_args)
+        p1_argv.append(f"--regexp={pattern}")
+        if target_path is not None:
+            p1_argv.extend(["--", target_path])
+        r1 = subprocess.run(p1_argv, capture_output=True)
+        overall_rc = _merge_rc(overall_rc, r1.returncode)
+        if r1.stderr:
+            err_chunks.append(r1.stderr)
+            low_e = r1.stderr.lower()
+            if b"regex parse error" in low_e or b"error parsing glob" in low_e:
+                is_pattern_err = True
+        if r1.stdout:
+            all_matches.extend(_parse_rg_null_match_lines(r1.stdout, skip_realpaths=special_realpaths, strip_nul_and_cap=-1))
+
+    # Pass 2: NUL-padded text logs (`--text`, strip stray NULs BEFORE UTF-8 byte-boundary preview truncation!)
+    if nul_files and not is_pattern_err:
+        p2_argv = [
+            rg_bin,
+            "--no-config",
+            "-0",
+            "--no-heading",
+            "--with-filename",
+            "--line-number",
+            "--color=never",
+            "--text",
+            f"--regexp={pattern}",
+            "--",
+            *nul_files,
+        ]
+        try:
+            r2 = subprocess.run(p2_argv, capture_output=True)
+            if r2.returncode == 0:
+                if overall_rc == 1:
+                    overall_rc = 0
+                if r2.stdout:
+                    all_matches.extend(_parse_rg_null_match_lines(r2.stdout, strip_nul_and_cap=max_columns))
+            elif r2.returncode == 2:
+                overall_rc = 2
+                if r2.stderr:
+                    err_chunks.append(r2.stderr)
+        except OSError as exc:
+            overall_rc = 2
+            err_chunks.append(f"{exc}\n".encode("utf-8", errors="replace"))
+
+    # Pass 3: pure-Python `.gz`/`.bz2`/`.xz` compressed logs (Windows + uppercase extensions + missing bzip2/xz CLIs)
+    if py_zip_files and not is_pattern_err:
+        zrc, zout = _search_py_compressed_files(
+            rg_bin,
+            py_zip_files,
+            ["--line-number", f"--regexp={pattern}"],
+            show_filename=True,
+            use_null=True,
+            files_with_matches=False,
+            count_mode=False,
+            quiet=False,
+            max_columns=max_columns,
+            apply_cap=max_columns > 0,
+        )
+        if zrc == 0:
+            if overall_rc == 1:
+                overall_rc = 0
+            if zout:
+                all_matches.extend(_parse_rg_null_match_lines(zout, strip_nul_and_cap=-1))
+        elif zrc == 2:
+            overall_rc = 2
+
+    raw_err = b"".join(err_chunks)
+    err_trunc = len(raw_err) > stderr_max_bytes
+    if err_trunc:
+        raw_err = _truncate_utf8_bytes(raw_err, stderr_max_bytes)
+    err_text = raw_err.decode("utf-8", errors="replace").strip()
+    if err_trunc and err_text:
+        err_text = f"{err_text} [stderr truncated]"
+
+    sys.stdout.write(
+        json.dumps(
+            {
+                "matches": all_matches,
+                "exitCode": overall_rc,
+                "stderr": err_text,
+            },
+            ensure_ascii=False,
+        )
+    )
+    sys.stdout.flush()
+    return 0
+
+
 def main(prog_override: str | None = None) -> int:
     global _ACTIVE_PROG
     if hasattr(signal, "SIGPIPE"):
@@ -2542,6 +2813,15 @@ def main(prog_override: str | None = None) -> int:
             sys.stderr.reconfigure(encoding="utf-8", errors="replace", newline="\n")
         except Exception:
             pass
+
+    # Internal structured backend for DSH's native `tool:grep` (only invoked for small-tree / explicit zip/NUL targets).
+    if len(sys.argv) >= 2 and sys.argv[1] == "--dsh-tool-grep-json":
+        os.environ.pop("ASCEND_BETTER_GREP_PROG", None)
+        rg_bin = _find_rg()
+        if rg_bin is None:
+            sys.stderr.write("rg: underlying ripgrep binary not found\n")
+            return 127
+        return _run_dsh_tool_grep_json(rg_bin, sys.argv[2:])
 
     # Pop ASCEND_BETTER_GREP_PROG immediately so child processes (e.g. `rg --pre`) NEVER inherit it!
     env_prog = os.environ.pop("ASCEND_BETTER_GREP_PROG", "").strip()

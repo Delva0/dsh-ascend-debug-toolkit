@@ -431,7 +431,7 @@ test('Real DSH 0.3.0-rc.3 install + 7 multi-scenario workflows + per-tool native
       }
     };
 
-    // ── S1: Stealth Better Grep ON vs OFF ───────────────────────────────────
+    // ── S1: Stealth Better Grep + Native `tool:grep` & `tool:glob` Preserved (ON vs OFF) ──
     await runScenario(
       'S1_better_grep_ON',
       [],
@@ -443,10 +443,26 @@ test('Real DSH 0.3.0-rc.3 install + 7 multi-scenario workflows + per-tool native
               arguments: {
                 description: 'Verify shim PATH, hidden CI search, and .git skip',
                 command:
-                  'which grep; which egrep; which fgrep; ' +
+                  'which grep; which egrep; which fgrep; which rg; ' +
                   'egrep -rn "aop_single_enabled|timeout" repos; echo "---GIT---"; ' +
                   'grep -rl "git_internal" repos || echo "GIT_SKIPPED"',
               },
+            },
+            {
+              name: 'glob',
+              arguments: { pattern: '*', path: 'forensics_logs' },
+            },
+            {
+              name: 'grep',
+              arguments: { pattern: 'ThermalTrip|mctp_pcie', path: 'forensics_logs' },
+            },
+            {
+              name: 'grep',
+              arguments: { pattern: 'MATCH_TOKEN', path: 'repos' },
+            },
+            {
+              name: 'grep',
+              arguments: { pattern: 'NEEDLE_HIT', path: 'blobs' },
             },
           ],
         },
@@ -454,14 +470,28 @@ test('Real DSH 0.3.0-rc.3 install + 7 multi-scenario workflows + per-tool native
       ],
       ({ toolResults, requests }) => {
         const offered = requests[0].toolNames;
-        assert.ok(!offered.includes('grep') && !offered.includes('glob'));
-        const out = toolResults[0].result;
-        assert.match(out, /dsh-ascend-debug-toolkit\/bin\/grep/);
-        assert.match(out, /dsh-ascend-debug-toolkit\/bin\/egrep/);
-        assert.match(out, /dsh-ascend-debug-toolkit\/bin\/fgrep/);
-        assert.match(out, /aop_single_enabled: false/);
-        assert.match(out, /GIT_SKIPPED/);
-        return { builtin_search_hidden: true, shim_active: true };
+        assert.ok(offered.includes('grep') && offered.includes('glob'), 'native grep and glob must remain enabled');
+        const bashOut = toolResults[0].result;
+        assert.match(bashOut, /dsh-ascend-debug-toolkit\/bin\/grep/);
+        assert.match(bashOut, /dsh-ascend-debug-toolkit\/bin\/egrep/);
+        assert.match(bashOut, /dsh-ascend-debug-toolkit\/bin\/fgrep/);
+        assert.match(bashOut, /dsh-ascend-debug-toolkit\/bin\/rg/);
+        assert.match(bashOut, /aop_single_enabled: false/);
+        assert.match(bashOut, /GIT_SKIPPED/);
+        const globOut = toolResults[1].result;
+        assert.match(globOut, /linux_kernel_log|Thermal\.log\.1\.gz/, `native tool:glob failed: ${globOut}`);
+        const toolGrepForensic = toolResults[2].result;
+        assert.match(toolGrepForensic, /ThermalTrip/, `native tool:grep missed .gz: ${toolGrepForensic}`);
+        assert.match(toolGrepForensic, /mctp_pcie/, `native tool:grep missed NUL log: ${toolGrepForensic}`);
+        const toolGrepRepo = toolResults[3].result;
+        assert.match(toolGrepRepo, /Found 66 matches/, `native tool:grep fast path count mismatch: ${toolGrepRepo}`);
+        for (const repo of ['orgA/repo1', 'orgA/repo2', 'orgB/repo3', 'orgB/repo4']) {
+          assert.ok(toolGrepRepo.includes(repo), `native tool:grep missed ${repo}`);
+        }
+        const toolGrepBlob = toolResults[4].result;
+        assert.match(toolGrepBlob, /omitted end of long line/, `native tool:grep did not cap minified line: ${toolGrepBlob}`);
+        assert.ok(toolGrepBlob.length < 1500, `native tool:grep blob output too big: ${toolGrepBlob.length}`);
+        return { native_grep_glob_preserved: true, tool_grep_enhanced: true, shim_active: true };
       },
     );
 
@@ -475,6 +505,10 @@ test('Real DSH 0.3.0-rc.3 install + 7 multi-scenario workflows + per-tool native
               name: 'bash',
               arguments: { description: 'Verify GNU grep path when tool row disabled', command: 'which grep' },
             },
+            {
+              name: 'grep',
+              arguments: { pattern: 'ThermalTrip|mctp_pcie', path: 'forensics_logs' },
+            },
           ],
         },
         { finalText: 'S1_OFF_OK' },
@@ -483,7 +517,8 @@ test('Real DSH 0.3.0-rc.3 install + 7 multi-scenario workflows + per-tool native
         const offered = requests[0].toolNames;
         assert.ok(offered.includes('grep') && offered.includes('glob'));
         assert.match(toolResults[0].result, /\/usr\/bin\/grep/);
-        return { builtin_search_hidden: false, shim_active: false };
+        assert.match(toolResults[1].result, /No matches found/, 'stock tool:grep without better-grep should miss .gz/NUL logs');
+        return { native_grep_glob_preserved: true, tool_grep_enhanced: false, shim_active: false };
       },
     );
 

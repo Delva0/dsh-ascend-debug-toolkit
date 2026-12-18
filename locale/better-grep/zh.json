@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "隐式增强 Grep",
-    "description": "基于 ripgrep 的 GNU 兼容 grep 加速垫片，透明支持压缩日志、含 NUL 文本日志与跨仓均衡输出。"
+    "description": "基于 ripgrep 的 shell rg/grep 垫片与原生 grep 工具原地增强，透明支持压缩日志、含 NUL 文本日志与跨仓均衡输出。"
   }
 }

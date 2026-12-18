@@ -124,7 +124,7 @@ export function countFilesCapped(dirPath, limit) {
   return count;
 }
 
-/** Extract candidate POSIX and Windows paths mentioned in bash/pwsh/read arguments. */
+/** Extract candidate POSIX and Windows paths mentioned in bash/pwsh/read/grep/glob arguments. */
 export function extractPaths(exec) {
   const args = exec.arguments && typeof exec.arguments === 'object' ? exec.arguments : {};
   const found = [];
@@ -134,6 +134,9 @@ export function extractPaths(exec) {
   if (typeof args.command === 'string') {
     const m = args.command.match(/(?:[A-Za-z]:[\\/][\w.\\/@+-]+|\/[\w./@+-]+|\b[\w.-]+[\\/](?:[\w.\\/@+-]+)?)/g);
     if (m) found.push(...m.slice(0, 12));
+  }
+  if (found.length === 0 && (exec.name === 'grep' || exec.name === 'glob')) {
+    found.push('.');
   }
   return found;
 }
@@ -151,9 +154,9 @@ function getResultText(result) {
     .join('\n');
 }
 
-function resolveAgainstWorkdir(rawPath, exec) {
+function resolveAgainstWorkdir(rawPath, exec, sessionWorkdir = '') {
   const args = exec.arguments && typeof exec.arguments === 'object' ? exec.arguments : {};
-  const base = typeof args.workdir === 'string' && args.workdir ? args.workdir : process.cwd();
+  const base = (typeof args.workdir === 'string' && args.workdir) || sessionWorkdir || process.cwd();
   return resolve(base, rawPath);
 }
 
@@ -190,21 +193,21 @@ export function isInsideGitRepo(startPath) {
   return false;
 }
 
-function isRepoPath(rawPath, exec, sourceStackDir) {
-  const rp = resolveAgainstWorkdir(rawPath, exec);
+function isRepoPath(rawPath, exec, sourceStackDir, sessionWorkdir = '') {
+  const rp = resolveAgainstWorkdir(rawPath, exec, sessionWorkdir);
   if (isSameOrUnderPath(rp, '/workspace/repos') || isSameOrUnderPath(rp, sourceStackDir)) return true;
   return isInsideGitRepo(rp);
 }
 
-function detectStructuredDataTrigger(cmd, paths, resText, exec, toolName, sourceStackDir) {
+function detectStructuredDataTrigger(cmd, paths, resText, exec, toolName, sourceStackDir, sessionWorkdir = '') {
   if (/\b(?:pandas|numpy)\b/.test(cmd)) return false;
-  if (paths.length > 0 && paths.every((p) => isRepoPath(p, exec, sourceStackDir))) return false;
+  if (paths.length > 0 && paths.every((p) => isRepoPath(p, exec, sourceStackDir, sessionWorkdir))) return false;
   if (/^\s*(?:cd|Set-Location)\s+(?:\/workspace\/)?repos\b/i.test(cmd)) return false;
 
   for (const p of paths) {
-    if (isRepoPath(p, exec, sourceStackDir)) continue;
+    if (isRepoPath(p, exec, sourceStackDir, sessionWorkdir)) continue;
     try {
-      const rp = resolveAgainstWorkdir(p, exec);
+      const rp = resolveAgainstWorkdir(p, exec, sessionWorkdir);
       if (existsSync(rp)) {
         const st = statSync(rp);
         if (st.isFile() && /\.(?:csv|tsv|jsonl|json|npz)$/i.test(rp) && st.size >= LARGE_FILE_BYTES) {
@@ -215,7 +218,11 @@ function detectStructuredDataTrigger(cmd, paths, resText, exec, toolName, source
       // ignore
     }
   }
-  if (toolName === 'read') return false;
+  if (toolName === 'read' || toolName === 'grep') return false;
+  if (toolName === 'glob') {
+    const uniqueFiles = new Set(resText.slice(0, 12000).match(/[\w.\\/-]+\.(?:csv|tsv|jsonl|json|npz)\b/gi) || []);
+    return uniqueFiles.size >= 4;
+  }
   if (/\bpython3?\b/i.test(cmd) && /\b(?:csv|json)\b/.test(cmd) && /\.(?:csv|tsv|jsonl|json)\b/i.test(cmd)) {
     return true;
   }
@@ -235,18 +242,25 @@ function detectSqliteTrigger(cmd, paths, resText) {
   return /\.(?:db|sqlite|sqlite3)\b/i.test(combined);
 }
 
-function findLargeNonRepoDir(paths, exec, sourceStackDir) {
+function findLargeNonRepoDir(paths, exec, sourceStackDir, sessionWorkdir = '') {
+  const normWorkdir = sessionWorkdir ? resolve(sessionWorkdir) : '';
   for (const raw of paths) {
     try {
-      let p = resolveAgainstWorkdir(raw, exec);
+      let p = resolveAgainstWorkdir(raw, exec, sessionWorkdir);
       if (isSameOrUnderPath(p, '/workspace/repos') || isSameOrUnderPath(p, sourceStackDir) || isInsideGitRepo(p)) continue;
       if (!existsSync(p)) continue;
       const st = statSync(p);
-      if (st.isFile()) p = dirname(p);
+      const isFileTarget = st.isFile();
+      if (isFileTarget) p = dirname(p);
+      // For an explicitly targeted directory, inspect that directory itself without climbing into
+      // unrelated sibling trees at the workspace root; for individual file reads/greps, allow up
+      // to one parent hop (e.g. `logs/rank0/plog_0.log` -> `logs/`) without crossing workspace root.
+      const maxHops = isFileTarget ? 2 : 1;
       let checkDir = p;
-      for (let up = 0; up < 2; up++) {
+      for (let up = 0; up < maxHops; up++) {
         const parent = dirname(checkDir);
         if (checkDir === parent || checkDir === '/workspace') break;
+        if (up > 0 && normWorkdir && checkDir === normWorkdir) break;
         if (isSameOrUnderPath(checkDir, '/workspace/repos') || isSameOrUnderPath(checkDir, sourceStackDir) || isInsideGitRepo(checkDir)) break;
         if (countFilesCapped(checkDir, LARGE_DIR_THRESHOLD) >= LARGE_DIR_THRESHOLD) {
           return checkDir;
@@ -290,7 +304,7 @@ export function formatHintText(rule, phase, runtime, persistentTmp) {
 }
 
 function isTargetTool(toolName) {
-  return toolName === 'bash' || toolName === 'pwsh' || toolName === 'read';
+  return toolName === 'bash' || toolName === 'pwsh' || toolName === 'read' || toolName === 'grep' || toolName === 'glob';
 }
 
 export async function apply(ctx, rawConfig = {}) {
@@ -334,6 +348,18 @@ export async function apply(ctx, rawConfig = {}) {
     return { sid, st };
   }
 
+  async function resolveSessionWorkdir(exec) {
+    try {
+      const wdSvc = ctx.get?.('workingDirectory');
+      if (exec?.agent && typeof wdSvc?.ensure === 'function') {
+        return await wdSvc.ensure(exec.agent, exec.signal);
+      }
+    } catch {
+      // ignore
+    }
+    return '';
+  }
+
   const offPre = ctx.on('tools/pre-execute', async (exec, next) => {
     const toolName = exec.name;
     if (!isTargetTool(toolName)) return next();
@@ -343,11 +369,13 @@ export async function apply(ctx, rawConfig = {}) {
     const cmd = getCommandStr(exec);
     const paths = extractPaths(exec);
     const sourceStackDir = getSourceStackDir();
-    const largeDir = findLargeNonRepoDir(paths, exec, sourceStackDir);
+    const sessionWorkdir = await resolveSessionWorkdir(exec);
+    const isContentSearch = toolName === 'grep' || isContentSearchCmd(cmd);
+    const largeDir = findLargeNonRepoDir(paths, exec, sourceStackDir, sessionWorkdir);
     if (largeDir) {
       if (/\bpython3?\b/i.test(cmd)) {
         st.usedPythonOnLargeDir = true;
-      } else if (isContentSearchCmd(cmd)) {
+      } else if (isContentSearch) {
         st.largeDirSearchCount += 1;
       }
     }
@@ -357,7 +385,7 @@ export async function apply(ctx, rawConfig = {}) {
       isRuleEnabled('sqliteDbSteer')
       && !st.fired.has('sqlite_db')
       && detectSqliteTrigger(cmd, paths, '')
-      && (toolName === 'read' || /\bimport sqlite3\b/.test(cmd) || /\b(?:cat|rg(?:\.exe)?|grep|egrep|fgrep|strings|Get-Content|Select-String)\b/i.test(cmd))
+      && (toolName === 'read' || toolName === 'grep' || /\bimport sqlite3\b/.test(cmd) || /\b(?:cat|rg(?:\.exe)?|grep|egrep|fgrep|strings|Get-Content|Select-String)\b/i.test(cmd))
     ) {
       triggerRule = 'sqlite_db';
     } else if (
@@ -365,7 +393,7 @@ export async function apply(ctx, rawConfig = {}) {
       && !st.fired.has('large_log_tree')
       && largeDir
       && !st.usedPythonOnLargeDir
-      && isContentSearchCmd(cmd)
+      && isContentSearch
       && st.largeDirSearchCount >= SERIAL_SEARCH_TRIGGER
     ) {
       triggerRule = 'large_log_tree';
@@ -382,7 +410,7 @@ export async function apply(ctx, rawConfig = {}) {
           step: st.stepCounter,
           tool: toolName,
           rule: triggerRule,
-          cmd: cmd.slice(0, 180),
+          cmd: (cmd || `${toolName} ${paths[0] || ''}`).slice(0, 180),
         });
         return { kind: 'deny', reason };
       }
@@ -403,7 +431,8 @@ export async function apply(ctx, rawConfig = {}) {
     const cmd = getCommandStr(exec);
     const paths = extractPaths(exec);
     const resText = getResultText(result);
-    if (!detectStructuredDataTrigger(cmd, paths, resText, exec, toolName, getSourceStackDir())) {
+    const sessionWorkdir = await resolveSessionWorkdir(exec);
+    if (!detectStructuredDataTrigger(cmd, paths, resText, exec, toolName, getSourceStackDir(), sessionWorkdir)) {
       return upstream;
     }
 

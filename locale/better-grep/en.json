@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Stealth Better Grep",
-    "description": "GNU-compatible ripgrep-backed grep shim with transparent compressed/NUL log search and cross-repo balanced output."
+    "description": "Ripgrep-backed shell rg/grep shim and in-place native grep tool enhancement with compressed/NUL log search and cross-repo balanced output."
   }
 }

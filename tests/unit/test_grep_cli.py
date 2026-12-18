@@ -552,7 +552,61 @@ def test_redteam_regressions() -> int:
         assert run([SMART_GREP, "-rnI", "SKIP_ME_NUL", str(gnu_dir)]).returncode == 1
         assert run([SMART_GREP, "-rn", "--exclude=*.log", "SKIP_ME_NUL", str(gnu_dir)]).returncode == 1
 
-        return 25
+        # R9. UTF-8 byte-boundary truncation on NUL Chinese log, relative-to-search-root bucketing, and `--dsh-tool-grep-json`
+        import json
+
+        r9_dir = root / "case1218"
+        (r9_dir / "rank0").mkdir(parents=True)
+        (r9_dir / "rank1").mkdir(parents=True)
+        # Multi-byte Chinese line after NULs (>800 UTF-8 bytes) must truncate cleanly at UTF-8 char boundary with zero U+FFFD!
+        zh_line = ("日志错误" * 120) + "ZH_NUL_TAIL"
+        (r9_dir / "zh_nul.log").write_bytes(b"hdr\n" + b"\x00" * 50 + zh_line.encode("utf-8") + b"\n")
+        p_zh = run([SMART_GREP, "-n", "日志错误", str(r9_dir / "zh_nul.log")])
+        assert p_zh.returncode == 0 and "\ufffd" not in p_zh.stdout and "omitted end of long line" in p_zh.stdout
+        prefix_part = p_zh.stdout.split(" [... omitted", 1)[0]
+        assert len(prefix_part.encode("utf-8")) <= 810, f"UTF-8 byte cap exceeded: {len(prefix_part.encode('utf-8'))}"
+
+        # Arbitrary absolute directory stratification (`case1218/rank0` vs `case1218/rank1` vs `case1218/summary.log`)
+        (r9_dir / "rank0" / "a.log").write_text("\n".join(f"R9_STRAT_TOK line {i}" for i in range(40)) + "\n")
+        (r9_dir / "rank1" / "b.log").write_text("R9_STRAT_TOK rank1 hit\n")
+        (r9_dir / "summary.log").write_text("R9_STRAT_TOK summary hit\n")
+        p_r9s = run([SMART_GREP, "-rn", "R9_STRAT_TOK", str(r9_dir)])
+        assert p_r9s.returncode == 0
+        top6 = p_r9s.stdout.splitlines()[:6]
+        assert any("rank0/a.log" in l for l in top6) and any("rank1/b.log" in l for l in top6) and any("summary.log" in l for l in top6), top6
+
+        # `--dsh-tool-grep-json` backend: respects `.gitignore`, searches `.gz`/`.bz2`/`.xz`/`.GZ` + NUL, excludes `.tar.gz`/ELF
+        tg_dir = root / "tool_grep_dir"
+        tg_dir.mkdir()
+        (tg_dir / ".git").mkdir()
+        (tg_dir / ".gitignore").write_text("ignored.log\n")
+        (tg_dir / "ignored.log").write_bytes(b"ok\n\x00\x00TG_IGNORED_NUL\n")
+        (tg_dir / "plain.txt").write_text("TG_HIT plain line\n")
+        (tg_dir / "ring.log").write_bytes(b"boot\n" + b"\x00" * 900 + b"TG_HIT nul line\n")
+        with gzip.open(tg_dir / "rot.log.1.gz", "wb") as fp:
+            fp.write(b"TG_HIT gz line\n")
+        with gzip.open(tg_dir / "UPPER.LOG.GZ", "wb") as fp:
+            fp.write(b"TG_HIT upper gz line\n")
+        with bz2.open(tg_dir / "rot.log.2.bz2", "wb") as fp:
+            fp.write(b"TG_HIT bz2 line\n")
+        with lzma.open(tg_dir / "rot.log.3.xz", "wb") as fp:
+            fp.write(b"TG_HIT xz line\n")
+        with tarfile.open(tg_dir / "bundle.tar.gz", "w:gz") as tf:
+            ti = tarfile.TarInfo("inner.log")
+            ti.size = 16
+            tf.addfile(ti, io.BytesIO(b"TG_HIT tar skip\n"))
+        (tg_dir / "bin.dat").write_bytes(b"\x7fELF\x02\x01\x01\x00" + b"\x00" * 32 + b"TG_HIT elf skip\n")
+        p_tg = run([SMART_GREP, "--dsh-tool-grep-json", "--pattern=TG_HIT|TG_IGNORED_NUL", f"--path={tg_dir}"])
+        assert p_tg.returncode == 0, p_tg.stderr
+        tg_payload = json.loads(p_tg.stdout)
+        assert tg_payload["exitCode"] == 0, tg_payload
+        lines_joined = "\n".join(m["line"] for m in tg_payload["matches"])
+        for want in ("plain line", "nul line", "gz line", "upper gz line", "bz2 line", "xz line"):
+            assert want in lines_joined, f"--dsh-tool-grep-json missed {want}: {tg_payload}"
+        for forbid in ("TG_IGNORED_NUL", "tar skip", "elf skip"):
+            assert forbid not in lines_joined, f"--dsh-tool-grep-json leaked {forbid}: {tg_payload}"
+
+        return 35
 
 
 def main() -> int:

@@ -19,7 +19,7 @@ dsh plugin --profile web add github:Delva0/dsh-ascend-debug-toolkit
 
 | 组件 | 默认状态 | 说明 |
 | --- | :---: | --- |
-| **隐式增强 Grep** (`better-grep`) | 开启 | 基于 ripgrep 的 GNU 兼容 `rg`/`grep`/`egrep`/`fgrep` 加速垫片，透明支持压缩日志、含 NUL 文本日志与跨仓均衡输出，并将内置搜索统一路由到 Shell。 |
+| **隐式增强 Grep** (`better-grep`) | 开启 | 基于 ripgrep 的 `rg`/`grep`/`egrep`/`fgrep` 加速垫片，并原地增强 DSH 原生 `grep` 工具（完整保留原生 `glob`），透明支持压缩日志、含 NUL 文本日志、超长行截断与跨仓均衡输出。 |
 | **会话持久临时目录** (`persistent-tmp`) | 开启 | 按会话隔离并在命令间保持持久化临时工作目录，只读模式保持严格不变。 |
 | **JIT 环境提示** (`jit-hint`) | 开启 | 按会话单次触发的按需工具引导，支持在详情页按规则独立开关。 |
 | **只读全栈源码树** (`ascend-source-stack`) | 关闭 | 单一父目录统一管理只读全历史源码仓（`repos/`）与零权重模型元数据仓（`models/`），支持原生目录选择与一键完整同步/更新。 |

@@ -256,11 +256,11 @@ test('full 2^4 independent tool mount matrix isolates all 4 tools cleanly', asyn
             const agent = makeMockAgent('sess-1');
             await host.emitAgentCreated(agent);
 
-            // 1. Stealth Better Grep (MAX_COLUMNS = 800)
+            // 1. Stealth Better Grep (MAX_COLUMNS = 800; native `grep`/`glob` remain enabled!)
             const resolved = host.services.shell.resolve({ command: 'grep -rn foo .' });
             assert.equal((resolved.env?.PATH || '').startsWith(betterGrep.SHIM_BIN_DIR), bg);
             assert.equal(resolved.env?.ASCEND_BETTER_GREP_MAX_COLUMNS, bg ? '800' : undefined);
-            assert.deepEqual(agent.getDenied(), bg ? ['glob', 'grep'] : []);
+            assert.deepEqual(agent.getDenied(), []);
 
             // 2. Persistent /tmp & Analysis Env
             const execRes = await host.services.shell.execute({
@@ -308,11 +308,11 @@ test('out-of-order row toggling preserves sibling service hooks without clobberi
 
     const agent = makeMockAgent('order-sess');
     await host.emitAgentCreated(agent);
-    assert.deepEqual(agent.getDenied(), ['glob', 'grep']);
+    assert.deepEqual(agent.getDenied(), [], 'built-in grep/glob must remain available while better-grep is ON');
 
     // Dispose better-grep FIRST (out of LIFO order!) while silent-runtime & persistent-tmp remain active
     sBg.dispose();
-    assert.deepEqual(agent.getDenied(), [], 'built-in grep/glob must restore immediately on dispose');
+    assert.deepEqual(agent.getDenied(), []);
 
     const resolvedAfterBgOff = host.services.shell.resolve({ command: 'echo hi' });
     assert.ok(!(resolvedAfterBgOff.env?.PATH || '').startsWith(betterGrep.SHIM_BIN_DIR));
@@ -470,6 +470,34 @@ test('multi-session JIT isolation, trigger=3, audit log, Windows pwsh, .git excl
       .map((l) => JSON.parse(l));
     const rules = new Set(events.map((e) => e.rule));
     assert.ok(rules.has('large_log_tree') && rules.has('sqlite_db') && rules.has('structured_data'));
+
+    // 5c. Native `tool:grep` and `tool:glob` integrate with JIT Hints when enabled
+    const agentTool = makeMockAgent('session-tool-grep');
+    assert.equal(
+      (await host.emitPreExecute({ name: 'grep', agent: agentTool, arguments: { pattern: 'ERR', path: logDir } })).kind,
+      'allow',
+    );
+    assert.equal(
+      (await host.emitPreExecute({ name: 'grep', agent: agentTool, arguments: { pattern: 'WARN', path: logDir } })).kind,
+      'allow',
+    );
+    const rToolLog3 = await host.emitPreExecute({
+      name: 'grep',
+      agent: agentTool,
+      arguments: { pattern: 'FAIL', path: logDir },
+    });
+    assert.equal(rToolLog3.kind, 'deny', '3rd serial tool:grep on large non-repo log dir must trigger large_log_tree');
+    const rToolSql = await host.emitPreExecute({
+      name: 'grep',
+      agent: agentTool,
+      arguments: { pattern: 'SELECT', path: `${logDir}/prof.db` },
+    });
+    assert.equal(rToolSql.kind, 'deny', 'tool:grep targeting .db must trigger sqlite_db');
+    const rToolGlob = await host.emitPostExecute(
+      { name: 'glob', agent: agentTool, arguments: { pattern: '*.csv', path: logDir } },
+      { content: [{ type: 'text', text: 'a.csv\nb.csv\nc.csv\nd.csv\n' }] },
+    );
+    assert.match(rToolGlob.content[0].text, /\[env-hint\]/, 'tool:glob listing >=4 structured files must trigger structured_data');
 
     // 6. Capability-aware wording never advertises absent tools
     assert.equal(jitHint.formatHintText('sqlite_db', 'pre', { sqlite3: false, python3: true }, true), null);
@@ -938,44 +966,60 @@ test('Stealth Better Grep exposes bundled rg on PATH, isolates bin/win on Window
   assert.equal(jitHint.isContentSearchCmd('rg -n ERROR /tmp/logs/a.log'), true);
   assert.equal(jitHint.isContentSearchCmd('rg.exe ERROR C:\\logs\\a.log'), true);
 
-  // Re-entrancy regression test: tools.restrict() synchronously emitting `tools/change` MUST call restrict() ONCE
-  // (never overflow V8 stack or leak duplicate restrictions after dispose!)
-  const reentrantListeners = new Map();
-  let restrictCalls = 0;
-  let disposeCalls = 0;
-  const reentrantCtx = {
-    logger: { warn: () => {}, info: () => {} },
+  // Native `tool:grep` validation, NUL-delimited parsing, relative-to-search-root stratification, and `tools/execute` routing
+  assert.deepEqual(betterGrep.parseBuiltinGrepArgs({ pattern: 'ERR', path: 'logs', include: '*.{log,txt}' }), {
+    pattern: 'ERR',
+    path: 'logs',
+    include: '*.{log,txt}',
+  });
+  assert.equal(betterGrep.parseBuiltinGrepArgs({ pattern: '' }), null);
+  assert.equal(betterGrep.parseBuiltinGrepArgs({ pattern: 'ERR', include: '!*.log' }), null);
+  assert.equal(betterGrep.parseBuiltinGrepArgs({ pattern: 'ERR', include: '*.ts,*.js' }), null);
+
+  const parsedNull = betterGrep.parseRgNullMatches(
+    '/ws/weird:name-123-.txt\x0012:hello:world\n/ws/sub/a.log\x003:ok\r\n',
+    '/ws',
+  );
+  assert.deepEqual(parsedNull, [
+    { path: 'weird:name-123-.txt', lineNumber: 12, line: 'hello:world' },
+    { path: 'sub/a.log', lineNumber: 3, line: 'ok' },
+  ]);
+
+  // Cross-repo + arbitrary search-root stratification: top 12 matches must cover all 4 buckets evenly & remain lossless
+  const denseMatches = [];
+  for (let i = 1; i <= 300; i++) denseMatches.push({ path: '/data/logs/case1218/rank0/a.log', lineNumber: i, line: `r0_${i}` });
+  for (let i = 1; i <= 4; i++) denseMatches.push({ path: '/data/logs/case1218/rank1/b.log', lineNumber: i, line: `r1_${i}` });
+  for (let i = 1; i <= 4; i++) denseMatches.push({ path: '/data/logs/case1218/rank2/c.log', lineNumber: i, line: `r2_${i}` });
+  for (let i = 1; i <= 4; i++) denseMatches.push({ path: '/data/logs/case1218/summary.log', lineNumber: i, line: `sum_${i}` });
+  const strat = betterGrep.stratifyGrepMatches(denseMatches, '/data/logs/case1218');
+  assert.equal(strat.length, 312, 'stratifyGrepMatches must be 100% lossless');
+  const top12Files = new Set(strat.slice(0, 12).map((m) => m.path));
+  assert.equal(top12Files.size, 4, `expected all 4 buckets in top 12, got: ${[...top12Files]}`);
+
+  // `attachBuiltinGrepEnhancer` must pass through remote `exec.host`, invalid args, and non-grep tools untouched
+  const execHandlers = [];
+  const enhancerCtx = {
     get: () => undefined,
     on: (ev, fn) => {
-      if (!reentrantListeners.has(ev)) reentrantListeners.set(ev, []);
-      reentrantListeners.get(ev).push(fn);
+      if (ev === 'tools/execute') execHandlers.push(fn);
       return () => {
-        const arr = reentrantListeners.get(ev) || [];
-        const idx = arr.indexOf(fn);
-        if (idx >= 0) arr.splice(idx, 1);
+        const idx = execHandlers.indexOf(fn);
+        if (idx >= 0) execHandlers.splice(idx, 1);
       };
     },
   };
-  const router = betterGrep.createBuiltinSearchRouter(reentrantCtx);
-  const reentrantAgent = {
-    id: 'ag-reentrant',
-    ctx: {
-      get: (k) => (k === 'tools' ? reentrantAgent.ctx.tools : undefined),
-      tools: {
-        restrict() {
-          restrictCalls += 1;
-          for (const fn of reentrantListeners.get('tools/change') || []) fn();
-          return () => {
-            disposeCalls += 1;
-          };
-        },
-      },
-    },
+  const enhancer = betterGrep.attachBuiltinGrepEnhancer(enhancerCtx, { rgBinPath: '/usr/bin/rg', resolvePython: () => null });
+  let nextCount = 0;
+  const fakeNext = async () => {
+    nextCount += 1;
+    return { isError: false, value: { ok: true }, content: [] };
   };
-  router.restrictAgent(reentrantAgent);
-  assert.equal(restrictCalls, 1, 're-entrant tools/change must NOT re-enter tools.restrict()');
-  router.dispose();
-  assert.equal(disposeCalls, 1, 'router.dispose() must cleanly release the single restriction');
+  await execHandlers[0]({ name: 'glob', arguments: { pattern: '*.ts' } }, fakeNext);
+  await execHandlers[0]({ name: 'grep', host: { id: 'remote-1' }, arguments: { pattern: 'ERR' } }, fakeNext);
+  await execHandlers[0]({ name: 'grep', arguments: { pattern: '' } }, fakeNext);
+  assert.equal(nextCount, 3, 'glob, remote exec.host, and invalid grep args must pass straight through to next()');
+  enhancer.dispose();
+  assert.equal(execHandlers.length, 0);
 
   // Persistent PTY / terminal subprocess hook (`ctx.subprocess.spawnTerminal`) receives PATH shim + env
   const host = makeMockContext(tmpdir());
