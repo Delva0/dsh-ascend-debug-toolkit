@@ -1,0 +1,10 @@
+--max-columns=800
+--max-columns-preview
+--search-zip
+--glob=!*.tar.gz
+--glob=!*.tgz
+--glob=!*.tar.bz2
+--glob=!*.tbz2
+--glob=!*.tar.xz
+--glob=!*.txz
+--glob=!*.tar.zst

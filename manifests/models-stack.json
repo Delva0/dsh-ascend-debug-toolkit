@@ -1,0 +1,2055 @@
+{
+  "version": 1,
+  "schema": "models-metadata-canonical",
+  "totalModels": 256,
+  "models": [
+    {
+      "hub": "huggingface",
+      "org": "AngelSlim",
+      "repo": "Qwen3-a3B_eagle3",
+      "slug": "AngelSlim/Qwen3-a3B_eagle3",
+      "relpath": "huggingface/AngelSlim/Qwen3-a3B_eagle3",
+      "url": "https://huggingface.co/AngelSlim/Qwen3-a3B_eagle3.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "deepseek-ai",
+      "repo": "DeepSeek-V3.1",
+      "slug": "deepseek-ai/DeepSeek-V3.1",
+      "relpath": "huggingface/deepseek-ai/DeepSeek-V3.1",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.1.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "deepseek-ai",
+      "repo": "DeepSeek-V3.2",
+      "slug": "deepseek-ai/DeepSeek-V3.2",
+      "relpath": "huggingface/deepseek-ai/DeepSeek-V3.2",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "deepseek-ai",
+      "repo": "DeepSeek-V4-Flash",
+      "slug": "deepseek-ai/DeepSeek-V4-Flash",
+      "relpath": "huggingface/deepseek-ai/DeepSeek-V4-Flash",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "deepseek-ai",
+      "repo": "DeepSeek-V4-Flash-0731",
+      "slug": "deepseek-ai/DeepSeek-V4-Flash-0731",
+      "relpath": "huggingface/deepseek-ai/DeepSeek-V4-Flash-0731",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "deepseek-ai",
+      "repo": "DeepSeek-V4-Flash-Vision-Exp",
+      "slug": "deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+      "relpath": "huggingface/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "deepseek-ai",
+      "repo": "DeepSeek-V4-Pro",
+      "slug": "deepseek-ai/DeepSeek-V4-Pro",
+      "relpath": "huggingface/deepseek-ai/DeepSeek-V4-Pro",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "deepseek-ai",
+      "repo": "DeepSeek-V4-Pro-0813",
+      "slug": "deepseek-ai/DeepSeek-V4-Pro-0813",
+      "relpath": "huggingface/deepseek-ai/DeepSeek-V4-Pro-0813",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "deepseek-ai",
+      "repo": "DeepSeek-V4.1-Flash",
+      "slug": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "relpath": "huggingface/deepseek-ai/DeepSeek-V4.1-Flash",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "deepseek-ai",
+      "repo": "DeepSeek-V4.1-Flash-1017",
+      "slug": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "relpath": "huggingface/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "google",
+      "repo": "gemma-4-26B-A4B-it",
+      "slug": "google/gemma-4-26B-A4B-it",
+      "relpath": "huggingface/google/gemma-4-26B-A4B-it",
+      "url": "https://huggingface.co/google/gemma-4-26B-A4B-it.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "google",
+      "repo": "gemma-4-31B-it",
+      "slug": "google/gemma-4-31B-it",
+      "relpath": "huggingface/google/gemma-4-31B-it",
+      "url": "https://huggingface.co/google/gemma-4-31B-it.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "google",
+      "repo": "siglip2-base-patch16-224",
+      "slug": "google/siglip2-base-patch16-224",
+      "relpath": "huggingface/google/siglip2-base-patch16-224",
+      "url": "https://huggingface.co/google/siglip2-base-patch16-224.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Inferact",
+      "repo": "Kimi-K3-DSpark-Block5",
+      "slug": "Inferact/Kimi-K3-DSpark-Block5",
+      "relpath": "huggingface/Inferact/Kimi-K3-DSpark-Block5",
+      "url": "https://huggingface.co/Inferact/Kimi-K3-DSpark-Block5.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Inferact",
+      "repo": "Kimi-K3.1-Pro-DSpark-preview",
+      "slug": "Inferact/Kimi-K3.1-Pro-DSpark-preview",
+      "relpath": "huggingface/Inferact/Kimi-K3.1-Pro-DSpark-preview",
+      "url": "https://huggingface.co/Inferact/Kimi-K3.1-Pro-DSpark-preview.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "MiniMaxAI",
+      "repo": "MiniMax-M2.7",
+      "slug": "MiniMaxAI/MiniMax-M2.7",
+      "relpath": "huggingface/MiniMaxAI/MiniMax-M2.7",
+      "url": "https://huggingface.co/MiniMaxAI/MiniMax-M2.7.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "MiniMaxAI",
+      "repo": "MiniMax-M3",
+      "slug": "MiniMaxAI/MiniMax-M3",
+      "relpath": "huggingface/MiniMaxAI/MiniMax-M3",
+      "url": "https://huggingface.co/MiniMaxAI/MiniMax-M3.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "MiniMaxAI",
+      "repo": "MiniMax-M3.1-Flash",
+      "slug": "MiniMaxAI/MiniMax-M3.1-Flash",
+      "relpath": "huggingface/MiniMaxAI/MiniMax-M3.1-Flash",
+      "url": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "moonshotai",
+      "repo": "Kimi-K2.6",
+      "slug": "moonshotai/Kimi-K2.6",
+      "relpath": "huggingface/moonshotai/Kimi-K2.6",
+      "url": "https://huggingface.co/moonshotai/Kimi-K2.6.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "moonshotai",
+      "repo": "Kimi-K2.7-Code",
+      "slug": "moonshotai/Kimi-K2.7-Code",
+      "relpath": "huggingface/moonshotai/Kimi-K2.7-Code",
+      "url": "https://huggingface.co/moonshotai/Kimi-K2.7-Code.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "moonshotai",
+      "repo": "Kimi-K3",
+      "slug": "moonshotai/Kimi-K3",
+      "relpath": "huggingface/moonshotai/Kimi-K3",
+      "url": "https://huggingface.co/moonshotai/Kimi-K3.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "moonshotai",
+      "repo": "Kimi-K3.1-Pro",
+      "slug": "moonshotai/Kimi-K3.1-Pro",
+      "relpath": "huggingface/moonshotai/Kimi-K3.1-Pro",
+      "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "nvidia",
+      "repo": "MiniMax-M3-DSpark",
+      "slug": "nvidia/MiniMax-M3-DSpark",
+      "relpath": "huggingface/nvidia/MiniMax-M3-DSpark",
+      "url": "https://huggingface.co/nvidia/MiniMax-M3-DSpark.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "OpenGVLab",
+      "repo": "InternVL3_5-241B-A28B",
+      "slug": "OpenGVLab/InternVL3_5-241B-A28B",
+      "relpath": "huggingface/OpenGVLab/InternVL3_5-241B-A28B",
+      "url": "https://huggingface.co/OpenGVLab/InternVL3_5-241B-A28B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "OpenGVLab",
+      "repo": "InternVL3_5-38B",
+      "slug": "OpenGVLab/InternVL3_5-38B",
+      "relpath": "huggingface/OpenGVLab/InternVL3_5-38B",
+      "url": "https://huggingface.co/OpenGVLab/InternVL3_5-38B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "PaddlePaddle",
+      "repo": "PaddleOCR-VL",
+      "slug": "PaddlePaddle/PaddleOCR-VL",
+      "relpath": "huggingface/PaddlePaddle/PaddleOCR-VL",
+      "url": "https://huggingface.co/PaddlePaddle/PaddleOCR-VL.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen2.5-0.5B-Instruct",
+      "slug": "Qwen/Qwen2.5-0.5B-Instruct",
+      "relpath": "huggingface/Qwen/Qwen2.5-0.5B-Instruct",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-0.6B",
+      "slug": "Qwen/Qwen3-0.6B",
+      "relpath": "huggingface/Qwen/Qwen3-0.6B",
+      "url": "https://huggingface.co/Qwen/Qwen3-0.6B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-1.7B",
+      "slug": "Qwen/Qwen3-1.7B",
+      "relpath": "huggingface/Qwen/Qwen3-1.7B",
+      "url": "https://huggingface.co/Qwen/Qwen3-1.7B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-14B",
+      "slug": "Qwen/Qwen3-14B",
+      "relpath": "huggingface/Qwen/Qwen3-14B",
+      "url": "https://huggingface.co/Qwen/Qwen3-14B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-30B-A3B",
+      "slug": "Qwen/Qwen3-30B-A3B",
+      "relpath": "huggingface/Qwen/Qwen3-30B-A3B",
+      "url": "https://huggingface.co/Qwen/Qwen3-30B-A3B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-32B",
+      "slug": "Qwen/Qwen3-32B",
+      "relpath": "huggingface/Qwen/Qwen3-32B",
+      "url": "https://huggingface.co/Qwen/Qwen3-32B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-4B",
+      "slug": "Qwen/Qwen3-4B",
+      "relpath": "huggingface/Qwen/Qwen3-4B",
+      "url": "https://huggingface.co/Qwen/Qwen3-4B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-8B",
+      "slug": "Qwen/Qwen3-8B",
+      "relpath": "huggingface/Qwen/Qwen3-8B",
+      "url": "https://huggingface.co/Qwen/Qwen3-8B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-ASR-1.7B",
+      "slug": "Qwen/Qwen3-ASR-1.7B",
+      "relpath": "huggingface/Qwen/Qwen3-ASR-1.7B",
+      "url": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-Coder-30B-A3B-Instruct",
+      "slug": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+      "relpath": "huggingface/Qwen/Qwen3-Coder-30B-A3B-Instruct",
+      "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-Embedding-0.6B",
+      "slug": "Qwen/Qwen3-Embedding-0.6B",
+      "relpath": "huggingface/Qwen/Qwen3-Embedding-0.6B",
+      "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-Next-80B-A3B-Instruct",
+      "slug": "Qwen/Qwen3-Next-80B-A3B-Instruct",
+      "relpath": "huggingface/Qwen/Qwen3-Next-80B-A3B-Instruct",
+      "url": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-Omni-30B-A3B-Thinking",
+      "slug": "Qwen/Qwen3-Omni-30B-A3B-Thinking",
+      "relpath": "huggingface/Qwen/Qwen3-Omni-30B-A3B-Thinking",
+      "url": "https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Thinking.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-Reranker-0.6B",
+      "slug": "Qwen/Qwen3-Reranker-0.6B",
+      "relpath": "huggingface/Qwen/Qwen3-Reranker-0.6B",
+      "url": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-VL-235B-A22B-Instruct",
+      "slug": "Qwen/Qwen3-VL-235B-A22B-Instruct",
+      "relpath": "huggingface/Qwen/Qwen3-VL-235B-A22B-Instruct",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-235B-A22B-Instruct.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-VL-30B-A3B-Instruct",
+      "slug": "Qwen/Qwen3-VL-30B-A3B-Instruct",
+      "relpath": "huggingface/Qwen/Qwen3-VL-30B-A3B-Instruct",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-30B-A3B-Instruct.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-VL-32B-Instruct",
+      "slug": "Qwen/Qwen3-VL-32B-Instruct",
+      "relpath": "huggingface/Qwen/Qwen3-VL-32B-Instruct",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-32B-Instruct.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-VL-8B-Instruct",
+      "slug": "Qwen/Qwen3-VL-8B-Instruct",
+      "relpath": "huggingface/Qwen/Qwen3-VL-8B-Instruct",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-VL-Embedding-2B",
+      "slug": "Qwen/Qwen3-VL-Embedding-2B",
+      "relpath": "huggingface/Qwen/Qwen3-VL-Embedding-2B",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3-VL-Reranker-2B",
+      "slug": "Qwen/Qwen3-VL-Reranker-2B",
+      "relpath": "huggingface/Qwen/Qwen3-VL-Reranker-2B",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-Reranker-2B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3.5-122B-A10B",
+      "slug": "Qwen/Qwen3.5-122B-A10B",
+      "relpath": "huggingface/Qwen/Qwen3.5-122B-A10B",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-122B-A10B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3.5-27B",
+      "slug": "Qwen/Qwen3.5-27B",
+      "relpath": "huggingface/Qwen/Qwen3.5-27B",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-27B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3.5-2B",
+      "slug": "Qwen/Qwen3.5-2B",
+      "relpath": "huggingface/Qwen/Qwen3.5-2B",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-2B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3.5-397B-A17B",
+      "slug": "Qwen/Qwen3.5-397B-A17B",
+      "relpath": "huggingface/Qwen/Qwen3.5-397B-A17B",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3.5-4B",
+      "slug": "Qwen/Qwen3.5-4B",
+      "relpath": "huggingface/Qwen/Qwen3.5-4B",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-4B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3.5-9B",
+      "slug": "Qwen/Qwen3.5-9B",
+      "relpath": "huggingface/Qwen/Qwen3.5-9B",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-9B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3.6-27B",
+      "slug": "Qwen/Qwen3.6-27B",
+      "relpath": "huggingface/Qwen/Qwen3.6-27B",
+      "url": "https://huggingface.co/Qwen/Qwen3.6-27B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3.6-35B-A3B",
+      "slug": "Qwen/Qwen3.6-35B-A3B",
+      "relpath": "huggingface/Qwen/Qwen3.6-35B-A3B",
+      "url": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3.8-2.4T-A95B",
+      "slug": "Qwen/Qwen3.8-2.4T-A95B",
+      "relpath": "huggingface/Qwen/Qwen3.8-2.4T-A95B",
+      "url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3.8-27B",
+      "slug": "Qwen/Qwen3.8-27B",
+      "relpath": "huggingface/Qwen/Qwen3.8-27B",
+      "url": "https://huggingface.co/Qwen/Qwen3.8-27B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3.8-27B-FP8",
+      "slug": "Qwen/Qwen3.8-27B-FP8",
+      "relpath": "huggingface/Qwen/Qwen3.8-27B-FP8",
+      "url": "https://huggingface.co/Qwen/Qwen3.8-27B-FP8.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen3.8-Flash-Next",
+      "slug": "Qwen/Qwen3.8-Flash-Next",
+      "relpath": "huggingface/Qwen/Qwen3.8-Flash-Next",
+      "url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "Qwen",
+      "repo": "Qwen4-35B-A3B",
+      "slug": "Qwen/Qwen4-35B-A3B",
+      "relpath": "huggingface/Qwen/Qwen4-35B-A3B",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "stepfun-ai",
+      "repo": "Step-5-Preview",
+      "slug": "stepfun-ai/Step-5-Preview",
+      "relpath": "huggingface/stepfun-ai/Step-5-Preview",
+      "url": "https://huggingface.co/stepfun-ai/Step-5-Preview.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "tencent",
+      "repo": "Hunyuan-A13B-Instruct",
+      "slug": "tencent/Hunyuan-A13B-Instruct",
+      "relpath": "huggingface/tencent/Hunyuan-A13B-Instruct",
+      "url": "https://huggingface.co/tencent/Hunyuan-A13B-Instruct.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "tencent",
+      "repo": "Hy3-preview",
+      "slug": "tencent/Hy3-preview",
+      "relpath": "huggingface/tencent/Hy3-preview",
+      "url": "https://huggingface.co/tencent/Hy3-preview.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "tencent",
+      "repo": "Hy4-FP8",
+      "slug": "tencent/Hy4-FP8",
+      "relpath": "huggingface/tencent/Hy4-FP8",
+      "url": "https://huggingface.co/tencent/Hy4-FP8.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "tencent",
+      "repo": "Hy4-preview",
+      "slug": "tencent/Hy4-preview",
+      "relpath": "huggingface/tencent/Hy4-preview",
+      "url": "https://huggingface.co/tencent/Hy4-preview.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "z-lab",
+      "repo": "Kimi-K2.5-DFlash",
+      "slug": "z-lab/Kimi-K2.5-DFlash",
+      "relpath": "huggingface/z-lab/Kimi-K2.5-DFlash",
+      "url": "https://huggingface.co/z-lab/Kimi-K2.5-DFlash.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "zai-org",
+      "repo": "GLM-5.2",
+      "slug": "zai-org/GLM-5.2",
+      "relpath": "huggingface/zai-org/GLM-5.2",
+      "url": "https://huggingface.co/zai-org/GLM-5.2.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "zai-org",
+      "repo": "GLM-5.3",
+      "slug": "zai-org/GLM-5.3",
+      "relpath": "huggingface/zai-org/GLM-5.3",
+      "url": "https://huggingface.co/zai-org/GLM-5.3.git"
+    },
+    {
+      "hub": "huggingface",
+      "org": "zai-org",
+      "repo": "GLM-5.3-Flash",
+      "slug": "zai-org/GLM-5.3-Flash",
+      "relpath": "huggingface/zai-org/GLM-5.3-Flash",
+      "url": "https://huggingface.co/zai-org/GLM-5.3-Flash.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "CohereLabs",
+      "repo": "cohere-transcribe-03-2026",
+      "slug": "CohereLabs/cohere-transcribe-03-2026",
+      "relpath": "modelscope/CohereLabs/cohere-transcribe-03-2026",
+      "url": "https://www.modelscope.cn/CohereLabs/cohere-transcribe-03-2026.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "CohereLabs",
+      "repo": "cohere-transcribe-arabic-07-2026",
+      "slug": "CohereLabs/cohere-transcribe-arabic-07-2026",
+      "relpath": "modelscope/CohereLabs/cohere-transcribe-arabic-07-2026",
+      "url": "https://www.modelscope.cn/CohereLabs/cohere-transcribe-arabic-07-2026.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-Math-V2-w8a8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-Math-V2-w8a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-Math-V2-w8a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-Math-V2-w8a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-R1-0528-w4a8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-R1-0528-w4a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-R1-0528-w4a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-R1-0528-w4a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-R1-0528-w4a8c8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-R1-0528-w4a8c8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-R1-0528-w4a8c8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-R1-0528-w4a8c8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-R1-0528-w8a8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-R1-0528-w8a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-R1-0528-w8a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-R1-0528-w8a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-R1-0528-w8a8c8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-R1-0528-w8a8c8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-R1-0528-w8a8c8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-R1-0528-w8a8c8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3-0324-w4a8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3-0324-w4a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3-0324-w4a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3-0324-w4a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3-0324-w4a8c8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3-0324-w4a8c8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3-0324-w4a8c8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3-0324-w4a8c8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3-0324-w8a8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3-0324-w8a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3-0324-w8a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3-0324-w8a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3-0324-w8a8c8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3-0324-w8a8c8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3-0324-w8a8c8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3-0324-w8a8c8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3-w4a8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3-w4a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3-w4a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3-w4a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3-w4a8c8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3-w4a8c8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3-w4a8c8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3-w4a8c8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3-w8a8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3-w8a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3-w8a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3-w8a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3-w8a8c8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3-w8a8c8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3-w8a8c8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3-w8a8c8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3.1-Terminus-w4a8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3.1-Terminus-w4a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3.1-Terminus-w4a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3.1-Terminus-w4a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3.1-Terminus-w4a8c8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3.1-Terminus-w4a8c8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3.1-Terminus-w4a8c8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3.1-Terminus-w4a8c8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3.1-Terminus-w8a8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3.1-Terminus-w8a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3.1-Terminus-w8a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3.1-Terminus-w8a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3.1-Terminus-w8a8c8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3.1-Terminus-w8a8c8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3.1-Terminus-w8a8c8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3.1-Terminus-w8a8c8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3.1-w4a8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3.1-w4a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3.1-w4a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3.1-w4a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3.1-w4a8c8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3.1-w4a8c8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3.1-w4a8c8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3.1-w4a8c8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3.1-w8a8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3.1-w8a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3.1-w8a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3.1-w8a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3.1-w8a8c8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3.1-w8a8c8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3.1-w8a8c8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3.1-w8a8c8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3.2-Exp-w4a8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3.2-Exp-w4a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3.2-Exp-w4a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3.2-Exp-w4a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3.2-Speciale-w8a8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3.2-Speciale-w8a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3.2-Speciale-w8a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3.2-Speciale-w8a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V3.2-w8a8-mtp-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V3.2-w8a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V3.2-w8a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V3.2-w8a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V4-Flash-0731-w8a8",
+      "slug": "Eco-Tech/DeepSeek-V4-Flash-0731-w8a8",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V4-Flash-0731-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V4-Flash-0731-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V4-Flash-DSpark-w8a8",
+      "slug": "Eco-Tech/DeepSeek-V4-Flash-DSpark-w8a8",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V4-Flash-DSpark-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V4-Flash-DSpark-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V4-Flash-Vision-Exp-w8a8-QuaRot",
+      "slug": "Eco-Tech/DeepSeek-V4-Flash-Vision-Exp-w8a8-QuaRot",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V4-Flash-Vision-Exp-w8a8-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V4-Flash-Vision-Exp-w8a8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V4-Flash-w8a8-mtp",
+      "slug": "Eco-Tech/DeepSeek-V4-Flash-w8a8-mtp",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V4-Flash-w8a8-mtp",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V4-Flash-w8a8-mtp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V4-Pro-0813-w4a8",
+      "slug": "Eco-Tech/DeepSeek-V4-Pro-0813-w4a8",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V4-Pro-0813-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V4-Pro-0813-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V4-Pro-w4a8-mtp",
+      "slug": "Eco-Tech/DeepSeek-V4-Pro-w4a8-mtp",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V4-Pro-w4a8-mtp",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V4-Pro-w4a8-mtp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V4.1-Flash-1017-w4a8",
+      "slug": "Eco-Tech/DeepSeek-V4.1-Flash-1017-w4a8",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V4.1-Flash-1017-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V4.1-Flash-1017-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V4.1-Flash-1017-w8a8",
+      "slug": "Eco-Tech/DeepSeek-V4.1-Flash-1017-w8a8",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V4.1-Flash-1017-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V4.1-Flash-1017-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V4.1-Flash-w4a8",
+      "slug": "Eco-Tech/DeepSeek-V4.1-Flash-w4a8",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V4.1-Flash-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V4.1-Flash-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "DeepSeek-V4.1-Flash-w8a8",
+      "slug": "Eco-Tech/DeepSeek-V4.1-Flash-w8a8",
+      "relpath": "modelscope/Eco-Tech/DeepSeek-V4.1-Flash-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/DeepSeek-V4.1-Flash-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "gemma-4-26B-A4B-it-w4a4-mxfp4",
+      "slug": "Eco-Tech/gemma-4-26B-A4B-it-w4a4-mxfp4",
+      "relpath": "modelscope/Eco-Tech/gemma-4-26B-A4B-it-w4a4-mxfp4",
+      "url": "https://www.modelscope.cn/Eco-Tech/gemma-4-26B-A4B-it-w4a4-mxfp4.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "gemma-4-31B-it-w4a4-mxfp4",
+      "slug": "Eco-Tech/gemma-4-31B-it-w4a4-mxfp4",
+      "relpath": "modelscope/Eco-Tech/gemma-4-31B-it-w4a4-mxfp4",
+      "url": "https://www.modelscope.cn/Eco-Tech/gemma-4-31B-it-w4a4-mxfp4.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-4.1V-9B-Thinking-w8a8s-310",
+      "slug": "Eco-Tech/GLM-4.1V-9B-Thinking-w8a8s-310",
+      "relpath": "modelscope/Eco-Tech/GLM-4.1V-9B-Thinking-w8a8s-310",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-4.1V-9B-Thinking-w8a8s-310.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-4.7-W8A8",
+      "slug": "Eco-Tech/GLM-4.7-W8A8",
+      "relpath": "modelscope/Eco-Tech/GLM-4.7-W8A8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-4.7-W8A8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-4.7-W8A8-floatmtp",
+      "slug": "Eco-Tech/GLM-4.7-W8A8-floatmtp",
+      "relpath": "modelscope/Eco-Tech/GLM-4.7-W8A8-floatmtp",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-4.7-W8A8-floatmtp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5-w4a8",
+      "slug": "Eco-Tech/GLM-5-w4a8",
+      "relpath": "modelscope/Eco-Tech/GLM-5-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5-w4a8-mtp-QuaRot",
+      "slug": "Eco-Tech/GLM-5-w4a8-mtp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/GLM-5-w4a8-mtp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5-w4a8-mtp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5-w8a8",
+      "slug": "Eco-Tech/GLM-5-w8a8",
+      "relpath": "modelscope/Eco-Tech/GLM-5-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.1-w4a4c8-mxfp4",
+      "slug": "Eco-Tech/GLM-5.1-w4a4c8-mxfp4",
+      "relpath": "modelscope/Eco-Tech/GLM-5.1-w4a4c8-mxfp4",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.1-w4a4c8-mxfp4.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.1-w4a8",
+      "slug": "Eco-Tech/GLM-5.1-w4a8",
+      "relpath": "modelscope/Eco-Tech/GLM-5.1-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.1-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.1-w8a8",
+      "slug": "Eco-Tech/GLM-5.1-w8a8",
+      "relpath": "modelscope/Eco-Tech/GLM-5.1-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.1-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.1-W8A8-xLLM",
+      "slug": "Eco-Tech/GLM-5.1-W8A8-xLLM",
+      "relpath": "modelscope/Eco-Tech/GLM-5.1-W8A8-xLLM",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.1-W8A8-xLLM.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.1-w8a8c8",
+      "slug": "Eco-Tech/GLM-5.1-w8a8c8",
+      "relpath": "modelscope/Eco-Tech/GLM-5.1-w8a8c8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.1-w8a8c8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.1-w8a8c8-MTP",
+      "slug": "Eco-Tech/GLM-5.1-w8a8c8-MTP",
+      "relpath": "modelscope/Eco-Tech/GLM-5.1-w8a8c8-MTP",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.1-w8a8c8-MTP.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.1-w8a8c8-mxfp8",
+      "slug": "Eco-Tech/GLM-5.1-w8a8c8-mxfp8",
+      "relpath": "modelscope/Eco-Tech/GLM-5.1-w8a8c8-mxfp8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.1-w8a8c8-mxfp8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.2-w4a4c8-mxfp4",
+      "slug": "Eco-Tech/GLM-5.2-w4a4c8-mxfp4",
+      "relpath": "modelscope/Eco-Tech/GLM-5.2-w4a4c8-mxfp4",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.2-w4a4c8-mxfp4.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.2-w4a8",
+      "slug": "Eco-Tech/GLM-5.2-w4a8",
+      "relpath": "modelscope/Eco-Tech/GLM-5.2-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.2-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.2-w4a8c8",
+      "slug": "Eco-Tech/GLM-5.2-w4a8c8",
+      "relpath": "modelscope/Eco-Tech/GLM-5.2-w4a8c8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.2-w4a8c8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.2-w8a8",
+      "slug": "Eco-Tech/GLM-5.2-w8a8",
+      "relpath": "modelscope/Eco-Tech/GLM-5.2-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.2-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.2-w8a8c8",
+      "slug": "Eco-Tech/GLM-5.2-w8a8c8",
+      "relpath": "modelscope/Eco-Tech/GLM-5.2-w8a8c8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.2-w8a8c8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.2-W8A8C8-mxfp8",
+      "slug": "Eco-Tech/GLM-5.2-W8A8C8-mxfp8",
+      "relpath": "modelscope/Eco-Tech/GLM-5.2-W8A8C8-mxfp8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.2-W8A8C8-mxfp8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.3-Flash-w8a8",
+      "slug": "Eco-Tech/GLM-5.3-Flash-w8a8",
+      "relpath": "modelscope/Eco-Tech/GLM-5.3-Flash-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.3-Flash-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.3-Flash-w8a8-mxfp8",
+      "slug": "Eco-Tech/GLM-5.3-Flash-w8a8-mxfp8",
+      "relpath": "modelscope/Eco-Tech/GLM-5.3-Flash-w8a8-mxfp8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.3-Flash-w8a8-mxfp8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.3-w4a4c8-mxfp4",
+      "slug": "Eco-Tech/GLM-5.3-w4a4c8-mxfp4",
+      "relpath": "modelscope/Eco-Tech/GLM-5.3-w4a4c8-mxfp4",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.3-w4a4c8-mxfp4.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.3-w8a8",
+      "slug": "Eco-Tech/GLM-5.3-w8a8",
+      "relpath": "modelscope/Eco-Tech/GLM-5.3-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.3-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.3-w8a8c8",
+      "slug": "Eco-Tech/GLM-5.3-w8a8c8",
+      "relpath": "modelscope/Eco-Tech/GLM-5.3-w8a8c8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.3-w8a8c8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "GLM-5.3-W8A8C8-mxfp8",
+      "slug": "Eco-Tech/GLM-5.3-W8A8C8-mxfp8",
+      "relpath": "modelscope/Eco-Tech/GLM-5.3-W8A8C8-mxfp8",
+      "url": "https://www.modelscope.cn/Eco-Tech/GLM-5.3-W8A8C8-mxfp8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Hy3-w8a8",
+      "slug": "Eco-Tech/Hy3-w8a8",
+      "relpath": "modelscope/Eco-Tech/Hy3-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Hy3-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Hy4-preview-w8a8",
+      "slug": "Eco-Tech/Hy4-preview-w8a8",
+      "relpath": "modelscope/Eco-Tech/Hy4-preview-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Hy4-preview-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "InternVL3_5-241B-A28B-w8a8",
+      "slug": "Eco-Tech/InternVL3_5-241B-A28B-w8a8",
+      "relpath": "modelscope/Eco-Tech/InternVL3_5-241B-A28B-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/InternVL3_5-241B-A28B-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "InternVL3_5-38B-w8a8",
+      "slug": "Eco-Tech/InternVL3_5-38B-w8a8",
+      "relpath": "modelscope/Eco-Tech/InternVL3_5-38B-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/InternVL3_5-38B-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "KIMI-k2-Instruct-0905-W4A8-QuaRot",
+      "slug": "Eco-Tech/KIMI-k2-Instruct-0905-W4A8-QuaRot",
+      "relpath": "modelscope/Eco-Tech/KIMI-k2-Instruct-0905-W4A8-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/KIMI-k2-Instruct-0905-W4A8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "KIMI-k2-Instruct-0905-W8A8-QuaRot",
+      "slug": "Eco-Tech/KIMI-k2-Instruct-0905-W8A8-QuaRot",
+      "relpath": "modelscope/Eco-Tech/KIMI-k2-Instruct-0905-W8A8-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/KIMI-k2-Instruct-0905-W8A8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "KIMI-k2-Thinking-W8A8-QuaRot",
+      "slug": "Eco-Tech/KIMI-k2-Thinking-W8A8-QuaRot",
+      "relpath": "modelscope/Eco-Tech/KIMI-k2-Thinking-W8A8-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/KIMI-k2-Thinking-W8A8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Kimi-K2.5-w4a8",
+      "slug": "Eco-Tech/Kimi-K2.5-w4a8",
+      "relpath": "modelscope/Eco-Tech/Kimi-K2.5-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Kimi-K2.5-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Kimi-K2.5-W8A8-xLLM",
+      "slug": "Eco-Tech/Kimi-K2.5-W8A8-xLLM",
+      "relpath": "modelscope/Eco-Tech/Kimi-K2.5-W8A8-xLLM",
+      "url": "https://www.modelscope.cn/Eco-Tech/Kimi-K2.5-W8A8-xLLM.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Kimi-K2.6-w4a8",
+      "slug": "Eco-Tech/Kimi-K2.6-w4a8",
+      "relpath": "modelscope/Eco-Tech/Kimi-K2.6-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Kimi-K2.6-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Kimi-K2.6-w8a8-xllm",
+      "slug": "Eco-Tech/Kimi-K2.6-w8a8-xllm",
+      "relpath": "modelscope/Eco-Tech/Kimi-K2.6-w8a8-xllm",
+      "url": "https://www.modelscope.cn/Eco-Tech/Kimi-K2.6-w8a8-xllm.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Kimi-K2.7-Code-w4a8",
+      "slug": "Eco-Tech/Kimi-K2.7-Code-w4a8",
+      "relpath": "modelscope/Eco-Tech/Kimi-K2.7-Code-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Kimi-K2.7-Code-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Kimi-K3-DSpark-MLA-NPU",
+      "slug": "Eco-Tech/Kimi-K3-DSpark-MLA-NPU",
+      "relpath": "modelscope/Eco-Tech/Kimi-K3-DSpark-MLA-NPU",
+      "url": "https://www.modelscope.cn/Eco-Tech/Kimi-K3-DSpark-MLA-NPU.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Kimi-K3-w4a8",
+      "slug": "Eco-Tech/Kimi-K3-w4a8",
+      "relpath": "modelscope/Eco-Tech/Kimi-K3-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Kimi-K3-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Kimi-K3-w4a8-mxfp-QuaRot",
+      "slug": "Eco-Tech/Kimi-K3-w4a8-mxfp-QuaRot",
+      "relpath": "modelscope/Eco-Tech/Kimi-K3-w4a8-mxfp-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/Kimi-K3-w4a8-mxfp-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Kimi-K3.1-Pro-DSpark-preview-c8-NPU",
+      "slug": "Eco-Tech/Kimi-K3.1-Pro-DSpark-preview-c8-NPU",
+      "relpath": "modelscope/Eco-Tech/Kimi-K3.1-Pro-DSpark-preview-c8-NPU",
+      "url": "https://www.modelscope.cn/Eco-Tech/Kimi-K3.1-Pro-DSpark-preview-c8-NPU.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Kimi-K3.1-Pro-w4a8",
+      "slug": "Eco-Tech/Kimi-K3.1-Pro-w4a8",
+      "relpath": "modelscope/Eco-Tech/Kimi-K3.1-Pro-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Kimi-K3.1-Pro-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Kimi-K3.1-Pro-w4a8-mxfp",
+      "slug": "Eco-Tech/Kimi-K3.1-Pro-w4a8-mxfp",
+      "relpath": "modelscope/Eco-Tech/Kimi-K3.1-Pro-w4a8-mxfp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Kimi-K3.1-Pro-w4a8-mxfp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Ling-2.5-1T-w4a8",
+      "slug": "Eco-Tech/Ling-2.5-1T-w4a8",
+      "relpath": "modelscope/Eco-Tech/Ling-2.5-1T-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Ling-2.5-1T-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Ling-2.6-1T-w4a8",
+      "slug": "Eco-Tech/Ling-2.6-1T-w4a8",
+      "relpath": "modelscope/Eco-Tech/Ling-2.6-1T-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Ling-2.6-1T-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Ling-3.0-flash-w4a8",
+      "slug": "Eco-Tech/Ling-3.0-flash-w4a8",
+      "relpath": "modelscope/Eco-Tech/Ling-3.0-flash-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Ling-3.0-flash-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Ling-3.1-flash-w4a8",
+      "slug": "Eco-Tech/Ling-3.1-flash-w4a8",
+      "relpath": "modelscope/Eco-Tech/Ling-3.1-flash-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Ling-3.1-flash-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "MiniMax-M2.5-w8a8-QuaRot",
+      "slug": "Eco-Tech/MiniMax-M2.5-w8a8-QuaRot",
+      "relpath": "modelscope/Eco-Tech/MiniMax-M2.5-w8a8-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/MiniMax-M2.5-w8a8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "MiniMax-M2.7-eagle-model-short",
+      "slug": "Eco-Tech/MiniMax-M2.7-eagle-model-short",
+      "relpath": "modelscope/Eco-Tech/MiniMax-M2.7-eagle-model-short",
+      "url": "https://www.modelscope.cn/Eco-Tech/MiniMax-M2.7-eagle-model-short.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "MiniMax-M2.7-w8a8-QuaRot",
+      "slug": "Eco-Tech/MiniMax-M2.7-w8a8-QuaRot",
+      "relpath": "modelscope/Eco-Tech/MiniMax-M2.7-w8a8-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/MiniMax-M2.7-w8a8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "MiniMax-M3-w8a8",
+      "slug": "Eco-Tech/MiniMax-M3-w8a8",
+      "relpath": "modelscope/Eco-Tech/MiniMax-M3-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/MiniMax-M3-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "MiniMax-M3-w8a8-0626",
+      "slug": "Eco-Tech/MiniMax-M3-w8a8-0626",
+      "relpath": "modelscope/Eco-Tech/MiniMax-M3-w8a8-0626",
+      "url": "https://www.modelscope.cn/Eco-Tech/MiniMax-M3-w8a8-0626.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "MiniMax-M3.1-Flash-w8a8",
+      "slug": "Eco-Tech/MiniMax-M3.1-Flash-w8a8",
+      "relpath": "modelscope/Eco-Tech/MiniMax-M3.1-Flash-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/MiniMax-M3.1-Flash-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "MiniMax-M3.1-Flash-w8a8-mxfp8",
+      "slug": "Eco-Tech/MiniMax-M3.1-Flash-w8a8-mxfp8",
+      "relpath": "modelscope/Eco-Tech/MiniMax-M3.1-Flash-w8a8-mxfp8",
+      "url": "https://www.modelscope.cn/Eco-Tech/MiniMax-M3.1-Flash-w8a8-mxfp8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Minimax2.7-BF16-xLLM",
+      "slug": "Eco-Tech/Minimax2.7-BF16-xLLM",
+      "relpath": "modelscope/Eco-Tech/Minimax2.7-BF16-xLLM",
+      "url": "https://www.modelscope.cn/Eco-Tech/Minimax2.7-BF16-xLLM.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen2.5-72B-Instruct-w8a8c8-pdmix",
+      "slug": "Eco-Tech/Qwen2.5-72B-Instruct-w8a8c8-pdmix",
+      "relpath": "modelscope/Eco-Tech/Qwen2.5-72B-Instruct-w8a8c8-pdmix",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen2.5-72B-Instruct-w8a8c8-pdmix.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen2.5-VL-72B-Instruct-w8a8",
+      "slug": "Eco-Tech/Qwen2.5-VL-72B-Instruct-w8a8",
+      "relpath": "modelscope/Eco-Tech/Qwen2.5-VL-72B-Instruct-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen2.5-VL-72B-Instruct-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen2.5-VL-7B-Instruct-w8a8",
+      "slug": "Eco-Tech/Qwen2.5-VL-7B-Instruct-w8a8",
+      "relpath": "modelscope/Eco-Tech/Qwen2.5-VL-7B-Instruct-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen2.5-VL-7B-Instruct-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-14B-w8a8s-310",
+      "slug": "Eco-Tech/Qwen3-14B-w8a8s-310",
+      "relpath": "modelscope/Eco-Tech/Qwen3-14B-w8a8s-310",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-14B-w8a8s-310.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-14B-w8a8sc-310-vllm",
+      "slug": "Eco-Tech/Qwen3-14B-w8a8sc-310-vllm",
+      "relpath": "modelscope/Eco-Tech/Qwen3-14B-w8a8sc-310-vllm",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-14B-w8a8sc-310-vllm.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-235B-A22B-Instruct-2507-w8a8-QuaRot",
+      "slug": "Eco-Tech/Qwen3-235B-A22B-Instruct-2507-w8a8-QuaRot",
+      "relpath": "modelscope/Eco-Tech/Qwen3-235B-A22B-Instruct-2507-w8a8-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-235B-A22B-Instruct-2507-w8a8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-235B-A22B-Instruct-2507-w8a8c8-QuaRot",
+      "slug": "Eco-Tech/Qwen3-235B-A22B-Instruct-2507-w8a8c8-QuaRot",
+      "relpath": "modelscope/Eco-Tech/Qwen3-235B-A22B-Instruct-2507-w8a8c8-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-235B-A22B-Instruct-2507-w8a8c8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-235B-A22B-w8a8-QuaRot",
+      "slug": "Eco-Tech/Qwen3-235B-A22B-w8a8-QuaRot",
+      "relpath": "modelscope/Eco-Tech/Qwen3-235B-A22B-w8a8-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-235B-A22B-w8a8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-30B-A3B-Thinking-2507-w8a8",
+      "slug": "Eco-Tech/Qwen3-30B-A3B-Thinking-2507-w8a8",
+      "relpath": "modelscope/Eco-Tech/Qwen3-30B-A3B-Thinking-2507-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-30B-A3B-Thinking-2507-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-30B-A3B-w4a4-LAOS",
+      "slug": "Eco-Tech/Qwen3-30B-A3B-w4a4-LAOS",
+      "relpath": "modelscope/Eco-Tech/Qwen3-30B-A3B-w4a4-LAOS",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-30B-A3B-w4a4-LAOS.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-30B-A3B-w8a8",
+      "slug": "Eco-Tech/Qwen3-30B-A3B-w8a8",
+      "relpath": "modelscope/Eco-Tech/Qwen3-30B-A3B-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-30B-A3B-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-30B-A3B-w8a8-QuaRot-310",
+      "slug": "Eco-Tech/Qwen3-30B-A3B-w8a8-QuaRot-310",
+      "relpath": "modelscope/Eco-Tech/Qwen3-30B-A3B-w8a8-QuaRot-310",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-30B-A3B-w8a8-QuaRot-310.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-32B-w16a16s-310",
+      "slug": "Eco-Tech/Qwen3-32B-w16a16s-310",
+      "relpath": "modelscope/Eco-Tech/Qwen3-32B-w16a16s-310",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-32B-w16a16s-310.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-32B-w16a16sc-310-mindie",
+      "slug": "Eco-Tech/Qwen3-32B-w16a16sc-310-mindie",
+      "relpath": "modelscope/Eco-Tech/Qwen3-32B-w16a16sc-310-mindie",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-32B-w16a16sc-310-mindie.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-32B-w4a4-LAOS",
+      "slug": "Eco-Tech/Qwen3-32B-w4a4-LAOS",
+      "relpath": "modelscope/Eco-Tech/Qwen3-32B-w4a4-LAOS",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-32B-w4a4-LAOS.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-32B-w8a8-nopdmix",
+      "slug": "Eco-Tech/Qwen3-32B-w8a8-nopdmix",
+      "relpath": "modelscope/Eco-Tech/Qwen3-32B-w8a8-nopdmix",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-32B-w8a8-nopdmix.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-32B-w8a8-pdmix",
+      "slug": "Eco-Tech/Qwen3-32B-w8a8-pdmix",
+      "relpath": "modelscope/Eco-Tech/Qwen3-32B-w8a8-pdmix",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-32B-w8a8-pdmix.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-32B-w8a8c8",
+      "slug": "Eco-Tech/Qwen3-32B-w8a8c8",
+      "relpath": "modelscope/Eco-Tech/Qwen3-32B-w8a8c8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-32B-w8a8c8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-32B-w8a8s-310",
+      "slug": "Eco-Tech/Qwen3-32B-w8a8s-310",
+      "relpath": "modelscope/Eco-Tech/Qwen3-32B-w8a8s-310",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-32B-w8a8s-310.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-32B-w8a8sc-310-vllm",
+      "slug": "Eco-Tech/Qwen3-32B-w8a8sc-310-vllm",
+      "relpath": "modelscope/Eco-Tech/Qwen3-32B-w8a8sc-310-vllm",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-32B-w8a8sc-310-vllm.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-8B-w8a8s-310",
+      "slug": "Eco-Tech/Qwen3-8B-w8a8s-310",
+      "relpath": "modelscope/Eco-Tech/Qwen3-8B-w8a8s-310",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-8B-w8a8s-310.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-8B-w8a8sc-310-vllm",
+      "slug": "Eco-Tech/Qwen3-8B-w8a8sc-310-vllm",
+      "relpath": "modelscope/Eco-Tech/Qwen3-8B-w8a8sc-310-vllm",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-8B-w8a8sc-310-vllm.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-Coder-30B-A3B-Instruct-w8a8",
+      "slug": "Eco-Tech/Qwen3-Coder-30B-A3B-Instruct-w8a8",
+      "relpath": "modelscope/Eco-Tech/Qwen3-Coder-30B-A3B-Instruct-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-Coder-30B-A3B-Instruct-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-Coder-480B-A35B-Instruct-w8a8-QuaRot",
+      "slug": "Eco-Tech/Qwen3-Coder-480B-A35B-Instruct-w8a8-QuaRot",
+      "relpath": "modelscope/Eco-Tech/Qwen3-Coder-480B-A35B-Instruct-w8a8-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-Coder-480B-A35B-Instruct-w8a8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-Next-80B-A3B-Instruct-w8a8-mtp",
+      "slug": "Eco-Tech/Qwen3-Next-80B-A3B-Instruct-w8a8-mtp",
+      "relpath": "modelscope/Eco-Tech/Qwen3-Next-80B-A3B-Instruct-w8a8-mtp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-Next-80B-A3B-Instruct-w8a8-mtp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-VL-235B-A22B-Instruct-w8a8-QuaRot",
+      "slug": "Eco-Tech/Qwen3-VL-235B-A22B-Instruct-w8a8-QuaRot",
+      "relpath": "modelscope/Eco-Tech/Qwen3-VL-235B-A22B-Instruct-w8a8-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-VL-235B-A22B-Instruct-w8a8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-VL-30B-A3B-Instruct-w8a8-QuaRot",
+      "slug": "Eco-Tech/Qwen3-VL-30B-A3B-Instruct-w8a8-QuaRot",
+      "relpath": "modelscope/Eco-Tech/Qwen3-VL-30B-A3B-Instruct-w8a8-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-VL-30B-A3B-Instruct-w8a8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-VL-30B-A3B-Instruct-w8a8-QuaRot-310",
+      "slug": "Eco-Tech/Qwen3-VL-30B-A3B-Instruct-w8a8-QuaRot-310",
+      "relpath": "modelscope/Eco-Tech/Qwen3-VL-30B-A3B-Instruct-w8a8-QuaRot-310",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-VL-30B-A3B-Instruct-w8a8-QuaRot-310.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-VL-32B-Instruct-w8a8-QuaRot",
+      "slug": "Eco-Tech/Qwen3-VL-32B-Instruct-w8a8-QuaRot",
+      "relpath": "modelscope/Eco-Tech/Qwen3-VL-32B-Instruct-w8a8-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-VL-32B-Instruct-w8a8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-VL-32B-Instruct-w8a8s-310",
+      "slug": "Eco-Tech/Qwen3-VL-32B-Instruct-w8a8s-310",
+      "relpath": "modelscope/Eco-Tech/Qwen3-VL-32B-Instruct-w8a8s-310",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-VL-32B-Instruct-w8a8s-310.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-VL-32B-Instruct-w8a8sc-310-mindie",
+      "slug": "Eco-Tech/Qwen3-VL-32B-Instruct-w8a8sc-310-mindie",
+      "relpath": "modelscope/Eco-Tech/Qwen3-VL-32B-Instruct-w8a8sc-310-mindie",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-VL-32B-Instruct-w8a8sc-310-mindie.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-VL-32B-Instruct-w8a8sc-310-vllm",
+      "slug": "Eco-Tech/Qwen3-VL-32B-Instruct-w8a8sc-310-vllm",
+      "relpath": "modelscope/Eco-Tech/Qwen3-VL-32B-Instruct-w8a8sc-310-vllm",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-VL-32B-Instruct-w8a8sc-310-vllm.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-VL-4B-Instruct-w8a8s-310",
+      "slug": "Eco-Tech/Qwen3-VL-4B-Instruct-w8a8s-310",
+      "relpath": "modelscope/Eco-Tech/Qwen3-VL-4B-Instruct-w8a8s-310",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-VL-4B-Instruct-w8a8s-310.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-VL-4B-Instruct-w8a8sc-310-mindie",
+      "slug": "Eco-Tech/Qwen3-VL-4B-Instruct-w8a8sc-310-mindie",
+      "relpath": "modelscope/Eco-Tech/Qwen3-VL-4B-Instruct-w8a8sc-310-mindie",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-VL-4B-Instruct-w8a8sc-310-mindie.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-VL-4B-Instruct-w8a8sc-310-vllm",
+      "slug": "Eco-Tech/Qwen3-VL-4B-Instruct-w8a8sc-310-vllm",
+      "relpath": "modelscope/Eco-Tech/Qwen3-VL-4B-Instruct-w8a8sc-310-vllm",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-VL-4B-Instruct-w8a8sc-310-vllm.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-VL-8B-Instruct-w8a8-QuaRot",
+      "slug": "Eco-Tech/Qwen3-VL-8B-Instruct-w8a8-QuaRot",
+      "relpath": "modelscope/Eco-Tech/Qwen3-VL-8B-Instruct-w8a8-QuaRot",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-VL-8B-Instruct-w8a8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-VL-8B-Instruct-w8a8s-310",
+      "slug": "Eco-Tech/Qwen3-VL-8B-Instruct-w8a8s-310",
+      "relpath": "modelscope/Eco-Tech/Qwen3-VL-8B-Instruct-w8a8s-310",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-VL-8B-Instruct-w8a8s-310.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-VL-8B-Instruct-w8a8sc-310-mindie",
+      "slug": "Eco-Tech/Qwen3-VL-8B-Instruct-w8a8sc-310-mindie",
+      "relpath": "modelscope/Eco-Tech/Qwen3-VL-8B-Instruct-w8a8sc-310-mindie",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-VL-8B-Instruct-w8a8sc-310-mindie.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3-VL-8B-Instruct-w8a8sc-310-vllm",
+      "slug": "Eco-Tech/Qwen3-VL-8B-Instruct-w8a8sc-310-vllm",
+      "relpath": "modelscope/Eco-Tech/Qwen3-VL-8B-Instruct-w8a8sc-310-vllm",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3-VL-8B-Instruct-w8a8sc-310-vllm.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.5-122B-A10B-w8a8-mtp",
+      "slug": "Eco-Tech/Qwen3.5-122B-A10B-w8a8-mtp",
+      "relpath": "modelscope/Eco-Tech/Qwen3.5-122B-A10B-w8a8-mtp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.5-122B-A10B-w8a8-mtp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.5-27B-w8a8-mtp",
+      "slug": "Eco-Tech/Qwen3.5-27B-w8a8-mtp",
+      "relpath": "modelscope/Eco-Tech/Qwen3.5-27B-w8a8-mtp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.5-27B-w8a8-mtp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.5-2B-W8A8-310P",
+      "slug": "Eco-Tech/Qwen3.5-2B-W8A8-310P",
+      "relpath": "modelscope/Eco-Tech/Qwen3.5-2B-W8A8-310P",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.5-2B-W8A8-310P.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.5-35B-A3B-w8a8-mtp",
+      "slug": "Eco-Tech/Qwen3.5-35B-A3B-w8a8-mtp",
+      "relpath": "modelscope/Eco-Tech/Qwen3.5-35B-A3B-w8a8-mtp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.5-35B-A3B-w8a8-mtp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.5-397B-A17B-w4a4-mxfp4",
+      "slug": "Eco-Tech/Qwen3.5-397B-A17B-w4a4-mxfp4",
+      "relpath": "modelscope/Eco-Tech/Qwen3.5-397B-A17B-w4a4-mxfp4",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.5-397B-A17B-w4a4-mxfp4.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.5-397B-A17B-w4a8-mtp",
+      "slug": "Eco-Tech/Qwen3.5-397B-A17B-w4a8-mtp",
+      "relpath": "modelscope/Eco-Tech/Qwen3.5-397B-A17B-w4a8-mtp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.5-397B-A17B-w4a8-mtp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.5-397B-A17B-w4a8c8-mxfp",
+      "slug": "Eco-Tech/Qwen3.5-397B-A17B-w4a8c8-mxfp",
+      "relpath": "modelscope/Eco-Tech/Qwen3.5-397B-A17B-w4a8c8-mxfp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.5-397B-A17B-w4a8c8-mxfp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.5-397B-A17B-w8a8-mtp",
+      "slug": "Eco-Tech/Qwen3.5-397B-A17B-w8a8-mtp",
+      "relpath": "modelscope/Eco-Tech/Qwen3.5-397B-A17B-w8a8-mtp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.5-397B-A17B-w8a8-mtp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.5-397B-A17B-w8a8-mxfp8",
+      "slug": "Eco-Tech/Qwen3.5-397B-A17B-w8a8-mxfp8",
+      "relpath": "modelscope/Eco-Tech/Qwen3.5-397B-A17B-w8a8-mxfp8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.5-397B-A17B-w8a8-mxfp8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.5-4B-w8a8",
+      "slug": "Eco-Tech/Qwen3.5-4B-w8a8",
+      "relpath": "modelscope/Eco-Tech/Qwen3.5-4B-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.5-4B-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.5-4B-W8A8-310P",
+      "slug": "Eco-Tech/Qwen3.5-4B-W8A8-310P",
+      "relpath": "modelscope/Eco-Tech/Qwen3.5-4B-W8A8-310P",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.5-4B-W8A8-310P.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.5-9B-W8A8-310P",
+      "slug": "Eco-Tech/Qwen3.5-9B-W8A8-310P",
+      "relpath": "modelscope/Eco-Tech/Qwen3.5-9B-W8A8-310P",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.5-9B-W8A8-310P.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.6-27B-w8a8",
+      "slug": "Eco-Tech/Qwen3.6-27B-w8a8",
+      "relpath": "modelscope/Eco-Tech/Qwen3.6-27B-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.6-27B-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.6-27B-W8A8-310P",
+      "slug": "Eco-Tech/Qwen3.6-27B-W8A8-310P",
+      "relpath": "modelscope/Eco-Tech/Qwen3.6-27B-W8A8-310P",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.6-27B-W8A8-310P.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.6-27B-w8a8-mxfp8",
+      "slug": "Eco-Tech/Qwen3.6-27B-w8a8-mxfp8",
+      "relpath": "modelscope/Eco-Tech/Qwen3.6-27B-w8a8-mxfp8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.6-27B-w8a8-mxfp8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.6-27B-w8a8c8-mxfp8",
+      "slug": "Eco-Tech/Qwen3.6-27B-w8a8c8-mxfp8",
+      "relpath": "modelscope/Eco-Tech/Qwen3.6-27B-w8a8c8-mxfp8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.6-27B-w8a8c8-mxfp8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.6-35B-A3B-w4a8-mxfp",
+      "slug": "Eco-Tech/Qwen3.6-35B-A3B-w4a8-mxfp",
+      "relpath": "modelscope/Eco-Tech/Qwen3.6-35B-A3B-w4a8-mxfp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.6-35B-A3B-w4a8-mxfp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.6-35B-A3B-w8a8",
+      "slug": "Eco-Tech/Qwen3.6-35B-A3B-w8a8",
+      "relpath": "modelscope/Eco-Tech/Qwen3.6-35B-A3B-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.6-35B-A3B-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.6-35B-A3B-w8a8-mxfp8",
+      "slug": "Eco-Tech/Qwen3.6-35B-A3B-w8a8-mxfp8",
+      "relpath": "modelscope/Eco-Tech/Qwen3.6-35B-A3B-w8a8-mxfp8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.6-35B-A3B-w8a8-mxfp8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.6-35B-A3B-w8a8c8-mxfp8",
+      "slug": "Eco-Tech/Qwen3.6-35B-A3B-w8a8c8-mxfp8",
+      "relpath": "modelscope/Eco-Tech/Qwen3.6-35B-A3B-w8a8c8-mxfp8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.6-35B-A3B-w8a8c8-mxfp8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.8-2.4T-A95B-w4a8",
+      "slug": "Eco-Tech/Qwen3.8-2.4T-A95B-w4a8",
+      "relpath": "modelscope/Eco-Tech/Qwen3.8-2.4T-A95B-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.8-2.4T-A95B-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.8-2.4T-A95B-w8a8",
+      "slug": "Eco-Tech/Qwen3.8-2.4T-A95B-w8a8",
+      "relpath": "modelscope/Eco-Tech/Qwen3.8-2.4T-A95B-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.8-2.4T-A95B-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.8-27B-w8a8",
+      "slug": "Eco-Tech/Qwen3.8-27B-w8a8",
+      "relpath": "modelscope/Eco-Tech/Qwen3.8-27B-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.8-27B-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.8-27B-w8a8-310p",
+      "slug": "Eco-Tech/Qwen3.8-27B-w8a8-310p",
+      "relpath": "modelscope/Eco-Tech/Qwen3.8-27B-w8a8-310p",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.8-27B-w8a8-310p.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.8-27B-w8a8-mxfp8",
+      "slug": "Eco-Tech/Qwen3.8-27B-w8a8-mxfp8",
+      "relpath": "modelscope/Eco-Tech/Qwen3.8-27B-w8a8-mxfp8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.8-27B-w8a8-mxfp8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.8-27B-w8a8-mxfp8-mtp",
+      "slug": "Eco-Tech/Qwen3.8-27B-w8a8-mxfp8-mtp",
+      "relpath": "modelscope/Eco-Tech/Qwen3.8-27B-w8a8-mxfp8-mtp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.8-27B-w8a8-mxfp8-mtp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.8-27B-w8a8c8-mxfp8",
+      "slug": "Eco-Tech/Qwen3.8-27B-w8a8c8-mxfp8",
+      "relpath": "modelscope/Eco-Tech/Qwen3.8-27B-w8a8c8-mxfp8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.8-27B-w8a8c8-mxfp8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.8-Flash-Next-w4a8",
+      "slug": "Eco-Tech/Qwen3.8-Flash-Next-w4a8",
+      "relpath": "modelscope/Eco-Tech/Qwen3.8-Flash-Next-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.8-Flash-Next-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.8-Flash-Next-w4a8-mxfp",
+      "slug": "Eco-Tech/Qwen3.8-Flash-Next-w4a8-mxfp",
+      "relpath": "modelscope/Eco-Tech/Qwen3.8-Flash-Next-w4a8-mxfp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.8-Flash-Next-w4a8-mxfp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.8-Flash-Next-w8a8-mtp",
+      "slug": "Eco-Tech/Qwen3.8-Flash-Next-w8a8-mtp",
+      "relpath": "modelscope/Eco-Tech/Qwen3.8-Flash-Next-w8a8-mtp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.8-Flash-Next-w8a8-mtp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen3.8-Flash-Next-w8a8-mxfp8-mtp",
+      "slug": "Eco-Tech/Qwen3.8-Flash-Next-w8a8-mxfp8-mtp",
+      "relpath": "modelscope/Eco-Tech/Qwen3.8-Flash-Next-w8a8-mxfp8-mtp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen3.8-Flash-Next-w8a8-mxfp8-mtp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen4-35B-A3B-w4a8",
+      "slug": "Eco-Tech/Qwen4-35B-A3B-w4a8",
+      "relpath": "modelscope/Eco-Tech/Qwen4-35B-A3B-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen4-35B-A3B-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen4-35B-A3B-w4a8-mxfp",
+      "slug": "Eco-Tech/Qwen4-35B-A3B-w4a8-mxfp",
+      "relpath": "modelscope/Eco-Tech/Qwen4-35B-A3B-w4a8-mxfp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen4-35B-A3B-w4a8-mxfp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen4-35B-A3B-w4a8c8",
+      "slug": "Eco-Tech/Qwen4-35B-A3B-w4a8c8",
+      "relpath": "modelscope/Eco-Tech/Qwen4-35B-A3B-w4a8c8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen4-35B-A3B-w4a8c8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Qwen4-35B-A3B-w4a8c8-mxfp",
+      "slug": "Eco-Tech/Qwen4-35B-A3B-w4a8c8-mxfp",
+      "relpath": "modelscope/Eco-Tech/Qwen4-35B-A3B-w4a8c8-mxfp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Qwen4-35B-A3B-w4a8c8-mxfp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Ring-2.5-1T-w4a8",
+      "slug": "Eco-Tech/Ring-2.5-1T-w4a8",
+      "relpath": "modelscope/Eco-Tech/Ring-2.5-1T-w4a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Ring-2.5-1T-w4a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Step-3.5-Flash-w8a8-mtp",
+      "slug": "Eco-Tech/Step-3.5-Flash-w8a8-mtp",
+      "relpath": "modelscope/Eco-Tech/Step-3.5-Flash-w8a8-mtp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Step-3.5-Flash-w8a8-mtp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Step-3.7-Flash-w8a8-mtp",
+      "slug": "Eco-Tech/Step-3.7-Flash-w8a8-mtp",
+      "relpath": "modelscope/Eco-Tech/Step-3.7-Flash-w8a8-mtp",
+      "url": "https://www.modelscope.cn/Eco-Tech/Step-3.7-Flash-w8a8-mtp.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Step-3.7-Flash-w8a8-mxfp8",
+      "slug": "Eco-Tech/Step-3.7-Flash-w8a8-mxfp8",
+      "relpath": "modelscope/Eco-Tech/Step-3.7-Flash-w8a8-mxfp8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Step-3.7-Flash-w8a8-mxfp8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Step-5-Preview-w8a8-mxfp8",
+      "slug": "Eco-Tech/Step-5-Preview-w8a8-mxfp8",
+      "relpath": "modelscope/Eco-Tech/Step-5-Preview-w8a8-mxfp8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Step-5-Preview-w8a8-mxfp8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Wan2.2-T2V-A14B-Diffusers-MXFP-W4A4F4-DAOS",
+      "slug": "Eco-Tech/Wan2.2-T2V-A14B-Diffusers-MXFP-W4A4F4-DAOS",
+      "relpath": "modelscope/Eco-Tech/Wan2.2-T2V-A14B-Diffusers-MXFP-W4A4F4-DAOS",
+      "url": "https://www.modelscope.cn/Eco-Tech/Wan2.2-T2V-A14B-Diffusers-MXFP-W4A4F4-DAOS.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Wan2.2-T2V-A14B-Diffusers-w8a8",
+      "slug": "Eco-Tech/Wan2.2-T2V-A14B-Diffusers-w8a8",
+      "relpath": "modelscope/Eco-Tech/Wan2.2-T2V-A14B-Diffusers-w8a8",
+      "url": "https://www.modelscope.cn/Eco-Tech/Wan2.2-T2V-A14B-Diffusers-w8a8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Eco-Tech",
+      "repo": "Wan2.2-T2V-A14B-MXFP-W4A4F4-DAOS",
+      "slug": "Eco-Tech/Wan2.2-T2V-A14B-MXFP-W4A4F4-DAOS",
+      "relpath": "modelscope/Eco-Tech/Wan2.2-T2V-A14B-MXFP-W4A4F4-DAOS",
+      "url": "https://www.modelscope.cn/Eco-Tech/Wan2.2-T2V-A14B-MXFP-W4A4F4-DAOS.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "MiniMax",
+      "repo": "MiniMax-M3",
+      "slug": "MiniMax/MiniMax-M3",
+      "relpath": "modelscope/MiniMax/MiniMax-M3",
+      "url": "https://www.modelscope.cn/MiniMax/MiniMax-M3.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "MiniMax",
+      "repo": "MiniMax-M3-MXFP8",
+      "slug": "MiniMax/MiniMax-M3-MXFP8",
+      "relpath": "modelscope/MiniMax/MiniMax-M3-MXFP8",
+      "url": "https://www.modelscope.cn/MiniMax/MiniMax-M3-MXFP8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Tencent-Hunyuan",
+      "repo": "Hy3-preview",
+      "slug": "Tencent-Hunyuan/Hy3-preview",
+      "relpath": "modelscope/Tencent-Hunyuan/Hy3-preview",
+      "url": "https://www.modelscope.cn/Tencent-Hunyuan/Hy3-preview.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Tencent-Hunyuan",
+      "repo": "Hy4-flash-FP8",
+      "slug": "Tencent-Hunyuan/Hy4-flash-FP8",
+      "relpath": "modelscope/Tencent-Hunyuan/Hy4-flash-FP8",
+      "url": "https://www.modelscope.cn/Tencent-Hunyuan/Hy4-flash-FP8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "Tencent-Hunyuan",
+      "repo": "Hy4-FP8",
+      "slug": "Tencent-Hunyuan/Hy4-FP8",
+      "relpath": "modelscope/Tencent-Hunyuan/Hy4-FP8",
+      "url": "https://www.modelscope.cn/Tencent-Hunyuan/Hy4-FP8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "vllm-ascend",
+      "repo": "DeepSeek-R1-W8A8",
+      "slug": "vllm-ascend/DeepSeek-R1-W8A8",
+      "relpath": "modelscope/vllm-ascend/DeepSeek-R1-W8A8",
+      "url": "https://www.modelscope.cn/vllm-ascend/DeepSeek-R1-W8A8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "vllm-ascend",
+      "repo": "DeepSeek-V3.2-Exp-W8A8",
+      "slug": "vllm-ascend/DeepSeek-V3.2-Exp-W8A8",
+      "relpath": "modelscope/vllm-ascend/DeepSeek-V3.2-Exp-W8A8",
+      "url": "https://www.modelscope.cn/vllm-ascend/DeepSeek-V3.2-Exp-W8A8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "vllm-ascend",
+      "repo": "DeepSeek-V3.2-W8A8",
+      "slug": "vllm-ascend/DeepSeek-V3.2-W8A8",
+      "relpath": "modelscope/vllm-ascend/DeepSeek-V3.2-W8A8",
+      "url": "https://www.modelscope.cn/vllm-ascend/DeepSeek-V3.2-W8A8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "vllm-ascend",
+      "repo": "Kimi-K2-Instruct-W8A8",
+      "slug": "vllm-ascend/Kimi-K2-Instruct-W8A8",
+      "relpath": "modelscope/vllm-ascend/Kimi-K2-Instruct-W8A8",
+      "url": "https://www.modelscope.cn/vllm-ascend/Kimi-K2-Instruct-W8A8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "vllm-ascend",
+      "repo": "MiniMax-M2.7-w8a8-QuaRot",
+      "slug": "vllm-ascend/MiniMax-M2.7-w8a8-QuaRot",
+      "relpath": "modelscope/vllm-ascend/MiniMax-M2.7-w8a8-QuaRot",
+      "url": "https://www.modelscope.cn/vllm-ascend/MiniMax-M2.7-w8a8-QuaRot.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "vllm-ascend",
+      "repo": "MiniMax-M3.1-Flash-W4A8",
+      "slug": "vllm-ascend/MiniMax-M3.1-Flash-W4A8",
+      "relpath": "modelscope/vllm-ascend/MiniMax-M3.1-Flash-W4A8",
+      "url": "https://www.modelscope.cn/vllm-ascend/MiniMax-M3.1-Flash-W4A8.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "vllm-ascend",
+      "repo": "Qwen3-32B-W4A4",
+      "slug": "vllm-ascend/Qwen3-32B-W4A4",
+      "relpath": "modelscope/vllm-ascend/Qwen3-32B-W4A4",
+      "url": "https://www.modelscope.cn/vllm-ascend/Qwen3-32B-W4A4.git"
+    },
+    {
+      "hub": "modelscope",
+      "org": "vllm-ascend",
+      "repo": "Qwen3-32B-W8A8",
+      "slug": "vllm-ascend/Qwen3-32B-W8A8",
+      "relpath": "modelscope/vllm-ascend/Qwen3-32B-W8A8",
+      "url": "https://www.modelscope.cn/vllm-ascend/Qwen3-32B-W8A8.git"
+    }
+  ]
+}

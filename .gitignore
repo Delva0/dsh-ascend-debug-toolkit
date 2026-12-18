@@ -1,0 +1,7 @@
+.pack-cache/
+.runtime/
+node_modules/
+__pycache__/
+*.pyc
+*.tgz
+.tmp/

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Persistent Session /tmp",
+    "description": "Persists per-session temporary scratch directories across commands while leaving read-only mode strictly unchanged."
+  }
+}

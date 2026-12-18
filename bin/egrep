@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+SELF="$0"
+while [ -L "$SELF" ]; do
+  DIR=$(CDPATH= cd -P -- "$(dirname -- "$SELF")" && pwd)
+  TARGET=$(readlink -- "$SELF") || break
+  case "$TARGET" in
+    /*) SELF="$TARGET" ;;
+    *)  SELF="$DIR/$TARGET" ;;
+  esac
+done
+DIR=$(CDPATH= cd -P -- "$(dirname -- "$SELF")" && pwd)
+ASCEND_BETTER_GREP_PROG=egrep exec "$DIR/grep" "$@"

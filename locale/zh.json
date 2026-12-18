@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "昇腾调试工具箱",
+    "description": "面向昇腾生态的模块化排障工具集，各排障能力以独立组件形式按需启停。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Ascend Debug Toolkit",
+    "description": "Modular troubleshooting toolkit for the Ascend ecosystem, with independently toggleable debugging components.",
+    "detail": "docs/DETAIL.md"
+  }
+}

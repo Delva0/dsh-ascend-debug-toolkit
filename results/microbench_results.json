@@ -1,0 +1,453 @@
+{
+  "generated_at": "2026-12-17T05:30:32.909672+00:00",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python_version": "3.12.3",
+  "ripgrep_source": "@vscode/ripgrep (DSH bundled)",
+  "runs_per_benchmark": 5,
+  "warmup_runs": 1,
+  "benchmarks": [
+    {
+      "id": "B1_large_python_cpp_repo",
+      "title": "Large Python/C++ Codebase Symbol Search (vllm-project/vllm)",
+      "corpus_kind": "real",
+      "corpus_label": "vllm-project/vllm",
+      "file_count": 9998,
+      "pattern": "PagedAttention\\|AttentionBackend",
+      "gnu_grep": {
+        "runs": 5,
+        "rc": 0,
+        "median_ms": 220.81,
+        "mean_ms": 221.91,
+        "min_ms": 217.65,
+        "max_ms": 225.71,
+        "p95_ms": 225.71,
+        "stdout_bytes": 329530,
+        "stdout_lines": 1643,
+        "stderr_bytes": 11355,
+        "sample_lines": [
+          "<repos>/vllm-project/vllm/vllm/platforms/interface.py:17:from vllm.v1.attention.backends.reg",
+          "<repos>/vllm-project/vllm/vllm/platforms/interface.py:30:    from vllm.v1.attention.backend ",
+          "<repos>/vllm-project/vllm/vllm/platforms/interface.py:420:        selected_backend: \"Attenti",
+          "<repos>/vllm-project/vllm/vllm/platforms/interface.py:428:    def get_supported_vit_attn_bac",
+          "<repos>/vllm-project/vllm/vllm/platforms/interface.py:430:            AttentionBackendEnum.T"
+        ]
+      },
+      "better_grep": {
+        "runs": 5,
+        "rc": 0,
+        "median_ms": 72.39,
+        "mean_ms": 72.4,
+        "min_ms": 70.41,
+        "max_ms": 74.89,
+        "p95_ms": 74.89,
+        "stdout_bytes": 329530,
+        "stdout_lines": 1643,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<repos>/vllm-project/vllm/README.md:31:- Efficient management of attention key and value mem",
+          "<repos>/vllm-project/vllm/README.md:92:  title={Efficient Memory Management for Large Langua",
+          "<repos>/vllm-project/vllm/benchmarks/attention_benchmarks/benchmark.py:56:from vllm.v1.atten",
+          "<repos>/vllm-project/vllm/benchmarks/attention_benchmarks/benchmark.py:1393:            is_s",
+          "<repos>/vllm-project/vllm/csrc/rocm/attention_kernels.cuh:1260:            // Standard Paged"
+        ]
+      },
+      "speedup_median_x": 3.05
+    },
+    {
+      "id": "B2_large_cpp_driver_repo",
+      "title": "Large C++ Driver Repository Search (cann/driver)",
+      "corpus_kind": "real",
+      "corpus_label": "cann/driver",
+      "file_count": 5154,
+      "pattern": "devdrv_manager_ioctl\\|DEVDRV_IOCTL",
+      "gnu_grep": {
+        "runs": 5,
+        "rc": 0,
+        "median_ms": 97.55,
+        "mean_ms": 98.63,
+        "min_ms": 95.49,
+        "max_ms": 103.99,
+        "p95_ms": 103.99,
+        "stdout_bytes": 14446,
+        "stdout_lines": 57,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<repos>/cann/driver/src/ascend_hal/dms/drv_devmng/ascend910/devdrv_ioctl.h:11:#ifndef DEVDRV",
+          "<repos>/cann/driver/src/ascend_hal/dms/drv_devmng/ascend910/devdrv_ioctl.h:12:#define DEVDRV",
+          "<repos>/cann/driver/src/ascend_hal/inc/devdrv_user_common.h:907:#define DEVDRV_IOCTL_RES_LEN",
+          "<repos>/cann/driver/src/ascend_hal/inc/devdrv_user_common.h:914:    int res[DEVDRV_IOCTL_RES",
+          "<repos>/cann/driver/src/sdk_driver/dms/devmng/drv_devmng/drv_devmng_common/dev_mnt_vdevice.c"
+        ]
+      },
+      "better_grep": {
+        "runs": 5,
+        "rc": 0,
+        "median_ms": 60.45,
+        "mean_ms": 60.36,
+        "min_ms": 57.86,
+        "max_ms": 63.26,
+        "p95_ms": 63.26,
+        "stdout_bytes": 14446,
+        "stdout_lines": 57,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<repos>/cann/driver/src/ascend_hal/dms/drv_devmng/ascend910/devdrv_ioctl.h:11:#ifndef DEVDRV",
+          "<repos>/cann/driver/src/ascend_hal/dms/drv_devmng/ascend910/devdrv_ioctl.h:12:#define DEVDRV",
+          "<repos>/cann/driver/src/ascend_hal/inc/devdrv_user_common.h:907:#define DEVDRV_IOCTL_RES_LEN",
+          "<repos>/cann/driver/src/ascend_hal/inc/devdrv_user_common.h:914:    int res[DEVDRV_IOCTL_RES",
+          "<repos>/cann/driver/src/sdk_driver/dms/devmng/drv_devmng/drv_devmng_common/dev_mnt_vdevice.c"
+        ]
+      },
+      "speedup_median_x": 1.61
+    },
+    {
+      "id": "B3a_small_tree_breakeven",
+      "title": "Small Docs Tree Regex (Break-Even / Python Shim Startup Regime)",
+      "corpus_kind": "real",
+      "corpus_label": "cann/docs",
+      "file_count": 2350,
+      "pattern": ".*aclrt.*Malloc.*\\|.*hccl.*Init.*",
+      "gnu_grep": {
+        "runs": 5,
+        "rc": 0,
+        "median_ms": 18.1,
+        "mean_ms": 18.55,
+        "min_ms": 17.94,
+        "max_ms": 20.32,
+        "p95_ms": 20.32,
+        "stdout_bytes": 22110,
+        "stdout_lines": 94,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<repos>/cann/docs/docs/en/app-dev/c/DVPP_operators.md:89:    aclrtMalloc(deviceAddr, size, A",
+          "<repos>/cann/docs/docs/en/app-dev/c/DVPP_operators.md:149:        aclrtMalloc(&workspaceAddr",
+          "<repos>/cann/docs/docs/en/app-dev/c/single_dynamic_AIPP_input.md:27:        2. Call the **ac",
+          "<repos>/cann/docs/docs/en/app-dev/c/dynamic_shape_range.md:108:            ret = aclrtMalloc",
+          "<repos>/cann/docs/docs/en/app-dev/c/dynamic_shape_range.md:166:    aclrtAllocatorSetAllocFun"
+        ]
+      },
+      "better_grep": {
+        "runs": 5,
+        "rc": 0,
+        "median_ms": 55.98,
+        "mean_ms": 55.64,
+        "min_ms": 53.37,
+        "max_ms": 57.38,
+        "p95_ms": 57.38,
+        "stdout_bytes": 22110,
+        "stdout_lines": 94,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<repos>/cann/docs/docs/en/app-dev/c/CANN_built_in_operators.md:57:    1. Call **aclrtMalloc*",
+          "<repos>/cann/docs/docs/en/app-dev/c/CANN_built_in_operators.md:64:    2. Call the **aclrtMal",
+          "<repos>/cann/docs/docs/en/app-dev/c/CANN_built_in_operators.md:127:  // Call aclrtMalloc to ",
+          "<repos>/cann/docs/docs/en/app-dev/c/DVPP_operators.md:89:    aclrtMalloc(deviceAddr, size, A",
+          "<repos>/cann/docs/docs/en/app-dev/c/DVPP_operators.md:149:        aclrtMalloc(&workspaceAddr"
+        ]
+      },
+      "speedup_median_x": 0.32
+    },
+    {
+      "id": "B3b_heavy_bre_full_cann_org",
+      "title": "Heavy Wildcard BRE Across Full CANN Org Tree (Linear Rust NFA vs GNU BRE)",
+      "corpus_kind": "real",
+      "corpus_label": "cann/* (full org tree)",
+      "file_count": 168684,
+      "pattern": ".*aclrt.*Malloc.*\\|.*hccl.*AllReduce.*",
+      "gnu_grep": {
+        "runs": 1,
+        "rc": 0,
+        "median_ms": 3539.66,
+        "mean_ms": 3539.66,
+        "min_ms": 3539.66,
+        "max_ms": 3539.66,
+        "p95_ms": 3539.66,
+        "stdout_bytes": 7275473,
+        "stdout_lines": 29991,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<repos>/cann/shmem/examples/one_multi_path/main.cpp:294:        aclError ret = aclrtMallocPh",
+          "<repos>/cann/shmem/examples/one_multi_path/main.cpp:296:            std::cerr << \"aclrtMallo",
+          "<repos>/cann/shmem/examples/one_multi_path/main.cpp:524:        aclError ret = aclrtMallocHo",
+          "<repos>/cann/shmem/examples/one_multi_path/main.cpp:526:            std::cerr << \"aclrtMallo",
+          "<repos>/cann/shmem/examples/one_multi_path/main.cpp:594:        aclError ret = aclrtMalloc(&"
+        ]
+      },
+      "better_grep": {
+        "runs": 3,
+        "rc": 0,
+        "median_ms": 835.71,
+        "mean_ms": 834.68,
+        "min_ms": 823.07,
+        "max_ms": 845.27,
+        "p95_ms": 845.27,
+        "stdout_bytes": 7272185,
+        "stdout_lines": 29991,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<repos>/cann/amct/amct_pytorch/experimental/fakequant/mxfp4_ascendc/op_extension/mxfp4_torch",
+          "<repos>/cann/asc-comm/docs/en/guide/communication_op_dev/ccu_comm_compute_op_dev.md:70:    A",
+          "<repos>/cann/asc-comm/docs/en/guide/communication_op_dev/ccu_comm_compute_op_dev.md:71:    A",
+          "<repos>/cann/asc-comm/docs/en/guide/communication_op_dev/ccu_comm_compute_op_dev.md:72:    A",
+          "<repos>/cann/asc-devkit/docs/en/api/SIMD-API/adv_api/HCCL_communication/HCCL_Kernel/AllReduc"
+        ]
+      },
+      "speedup_median_x": 4.24
+    },
+    {
+      "id": "B4_cross_repo_stratification",
+      "title": "Cross-Repo Search & Round-Robin Head-20 Coverage (4 Ascend Stack Repos)",
+      "corpus_kind": "real",
+      "corpus_label": "vllm-ascend + cann/ops-ras + Ascend/op-plugin + Ascend/pytorch",
+      "pattern": "aclrtMemcpy",
+      "gnu_grep": {
+        "runs": 3,
+        "rc": 0,
+        "median_ms": 202.22,
+        "mean_ms": 204.82,
+        "min_ms": 201.37,
+        "max_ms": 210.86,
+        "p95_ms": 210.86,
+        "stdout_bytes": 63386,
+        "stdout_lines": 278,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<repos>/vllm-project/vllm-ascend/CMakeLists.txt:109:# Detect aclrtMemcpyBatchAsync availabil",
+          "<repos>/vllm-project/vllm-ascend/CMakeLists.txt:135:    message(STATUS \"aclrtMemcpyBatchAsyn",
+          "<repos>/vllm-project/vllm-ascend/CMakeLists.txt:138:    message(STATUS \"aclrtMemcpyBatchAsyn",
+          "<repos>/vllm-project/vllm-ascend/CMakeLists.txt:149:      aclrtMemcpyBatchAttr attr = {};",
+          "<repos>/vllm-project/vllm-ascend/CMakeLists.txt:152:      (void)aclrtMemcpyBatchAsync;"
+        ],
+        "distinct_repos_in_head20": 1
+      },
+      "better_grep_stratify_on": {
+        "runs": 3,
+        "rc": 0,
+        "median_ms": 102.07,
+        "mean_ms": 101.07,
+        "min_ms": 97.36,
+        "max_ms": 103.8,
+        "p95_ms": 103.8,
+        "stdout_bytes": 63386,
+        "stdout_lines": 278,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<repos>/Ascend/op-plugin/op_plugin/ops/opapi/AmpForeachNonFiniteCheckAndUnscaleKernelNpuOpAp",
+          "<repos>/Ascend/op-plugin/op_plugin/ops/opapi/AmpForeachNonFiniteCheckAndUnscaleKernelNpuOpAp",
+          "<repos>/Ascend/pytorch/fxrt/fxrt/gert_backend/include/api/fx_converter_api.h:98:  // D2D cop",
+          "<repos>/cann/ops-ras/examples/add_example/examples/test_aclnn_add_example.cpp:41:    auto re",
+          "<repos>/cann/ops-ras/examples/add_example/examples/test_aclnn_add_example.cpp:71:    // 3. \u8c03"
+        ],
+        "distinct_repos_in_head20": 4
+      },
+      "better_grep_stratify_off": {
+        "runs": 3,
+        "rc": 0,
+        "median_ms": 95.76,
+        "mean_ms": 95.1,
+        "min_ms": 92.3,
+        "max_ms": 97.24,
+        "p95_ms": 97.24,
+        "stdout_bytes": 63386,
+        "stdout_lines": 278,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<repos>/Ascend/pytorch/fxrt/fxrt/python/pybind/fxrt_bridge/fx_torch_bridge.cc:800:// Dense D",
+          "<repos>/Ascend/pytorch/fxrt/fxrt/python/pybind/fxrt_bridge/fx_torch_bridge.cc:822:  const ac",
+          "<repos>/Ascend/pytorch/fxrt/fxrt/python/pybind/fxrt_bridge/fx_torch_bridge.cc:826:    detail",
+          "<repos>/Ascend/pytorch/fxrt/fxrt/python/pybind/fxrt_bridge/fx_torch_bridge.cc:1015:    // be",
+          "<repos>/cann/ops-ras/reliability/crypto/docs/aclnnCrypto_en.md:492:    ret = aclrtMemcpy(*de"
+        ],
+        "distinct_repos_in_head20": 2
+      },
+      "speedup_median_x": 1.98
+    },
+    {
+      "id": "B5_real_bmc_forensics_gz_and_nul",
+      "title": "OpenUBMC/Ascend Forensic Log Bundle (Rotated .gz Logs + NUL-Padded Kernel Logs)",
+      "corpus_kind": "real",
+      "corpus_label": "openubmc_bmc_dump",
+      "file_count": 511,
+      "pattern": "CoolingRequirement_1_20_010101\\|mctp_reset",
+      "gnu_grep": {
+        "runs": 5,
+        "rc": 0,
+        "median_ms": 32.21,
+        "mean_ms": 32.42,
+        "min_ms": 31.51,
+        "max_ms": 33.34,
+        "p95_ms": 33.34,
+        "stdout_bytes": 40764,
+        "stdout_lines": 180,
+        "stderr_bytes": 1015,
+        "sample_lines": [
+          "<log_bundle>/dump_info/AppDump/thermal_mgmt/mdb_info.log:39:/bmc/kepler/Syste",
+          "<log_bundle>/dump_info/AppDump/thermal_mgmt/mdb_info.log:2635:/bmc/kepler/Sys",
+          "<log_bundle>/dump_info/AppDump/thermal_mgmt/mdb_info.log:2648:  value:      \"",
+          "<log_bundle>/dump_info/AppDump/thermal_mgmt/mdb_info.log:2657:/bmc/kepler/Sys",
+          "<log_bundle>/dump_info/AppDump/thermal_mgmt/sync_property_trace.log:9:Cooling"
+        ],
+        "total_lines": 180,
+        "gz_rotated_log_hits": 0,
+        "nul_kernel_log_hits": 86,
+        "tar_gz_false_hits": 0,
+        "gnu_binary_file_notices": 0
+      },
+      "better_grep_forensics_off": {
+        "runs": 5,
+        "rc": 0,
+        "median_ms": 40.39,
+        "mean_ms": 41.06,
+        "min_ms": 39.14,
+        "max_ms": 43.4,
+        "p95_ms": 43.4,
+        "stdout_bytes": 45380,
+        "stdout_lines": 199,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<log_bundle>/dump_info/AppDump/cooling/rpc_records.log:10:bmc.kepler.thermal_",
+          "<log_bundle>/dump_info/LogDump/Thermal.log:3:[2026-08-26 16:05:42] CoolingReq",
+          "<log_bundle>/dump_info/LogDump/Thermal.log:5:[2026-08-26 16:05:45] CoolingReq",
+          "<log_bundle>/dump_info/LogDump/Thermal.log:14:[2019-01-01 09:15:20] CoolingRe",
+          "<log_bundle>/dump_info/RTOSDump/driver_info/dmesg_info:4:[   77.452592] 53,19"
+        ],
+        "total_lines": 199,
+        "gz_rotated_log_hits": 0,
+        "nul_kernel_log_hits": 105,
+        "tar_gz_false_hits": 0,
+        "gnu_binary_file_notices": 0
+      },
+      "better_grep_full_on": {
+        "runs": 5,
+        "rc": 0,
+        "median_ms": 147.59,
+        "mean_ms": 147.77,
+        "min_ms": 144.11,
+        "max_ms": 152.09,
+        "p95_ms": 152.09,
+        "stdout_bytes": 476749,
+        "stdout_lines": 1944,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<log_bundle>/dump_info/AppDump/cooling/rpc_records.log:10:bmc.kepler.thermal_",
+          "<log_bundle>/dump_info/LogDump/Thermal.log:3:[2026-08-26 16:05:42] CoolingReq",
+          "<log_bundle>/dump_info/LogDump/Thermal.log:5:[2026-08-26 16:05:45] CoolingReq",
+          "<log_bundle>/dump_info/LogDump/Thermal.log:14:[2019-01-01 09:15:20] CoolingRe",
+          "<log_bundle>/dump_info/OSDump/systemcom/uart2com.dat:341:[   12.182226] 36,19"
+        ],
+        "total_lines": 1944,
+        "gz_rotated_log_hits": 64,
+        "nul_kernel_log_hits": 1782,
+        "tar_gz_false_hits": 0,
+        "gnu_binary_file_notices": 0
+      }
+    },
+    {
+      "id": "B6_minified_spill_protection",
+      "title": "Minified Single-Line JSON Spill Protection (--max-columns=800 vs Uncapped)",
+      "corpus_kind": "deterministic_controlled",
+      "corpus_label": "4x 64KB single-line JSON blobs (256KB total)",
+      "gnu_grep": {
+        "runs": 5,
+        "rc": 0,
+        "median_ms": 1.63,
+        "mean_ms": 1.65,
+        "min_ms": 1.27,
+        "max_ms": 2.28,
+        "p95_ms": 2.28,
+        "stdout_bytes": 256416,
+        "stdout_lines": 4,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<tmp>/minified_blobs/trace_dump_3.json:1:{\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "<tmp>/minified_blobs/trace_dump_0.json:1:{\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "<tmp>/minified_blobs/trace_dump_1.json:1:{\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "<tmp>/minified_blobs/trace_dump_2.json:1:{\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ]
+      },
+      "better_grep_cap800": {
+        "runs": 5,
+        "rc": 0,
+        "median_ms": 38.85,
+        "mean_ms": 38.82,
+        "min_ms": 37.68,
+        "max_ms": 40.4,
+        "p95_ms": 40.4,
+        "stdout_bytes": 3580,
+        "stdout_lines": 4,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<tmp>/minified_blobs/trace_dump_0.json:1:{\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "<tmp>/minified_blobs/trace_dump_1.json:1:{\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "<tmp>/minified_blobs/trace_dump_2.json:1:{\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "<tmp>/minified_blobs/trace_dump_3.json:1:{\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ]
+      },
+      "better_grep_cap0_disabled": {
+        "runs": 5,
+        "rc": 0,
+        "median_ms": 40.0,
+        "mean_ms": 39.84,
+        "min_ms": 37.86,
+        "max_ms": 42.71,
+        "p95_ms": 42.71,
+        "stdout_bytes": 256416,
+        "stdout_lines": 4,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<tmp>/minified_blobs/trace_dump_0.json:1:{\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "<tmp>/minified_blobs/trace_dump_1.json:1:{\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "<tmp>/minified_blobs/trace_dump_2.json:1:{\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "<tmp>/minified_blobs/trace_dump_3.json:1:{\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ]
+      },
+      "stdout_byte_reduction_pct": 98.6
+    },
+    {
+      "id": "B7_nul_scan_guard_overhead",
+      "title": "2-Phase Zero-Open Small-Tree NUL Scan Guard Overhead on Large Repo",
+      "corpus_kind": "real",
+      "corpus_label": "vllm-project/vllm",
+      "file_count": 9998,
+      "nul_text_on": {
+        "runs": 5,
+        "rc": 0,
+        "median_ms": 73.66,
+        "mean_ms": 73.66,
+        "min_ms": 70.67,
+        "max_ms": 75.9,
+        "p95_ms": 75.9,
+        "stdout_bytes": 329530,
+        "stdout_lines": 1643,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<repos>/vllm-project/vllm/README.md:31:- Efficient management of attention key and value mem",
+          "<repos>/vllm-project/vllm/README.md:92:  title={Efficient Memory Management for Large Langua",
+          "<repos>/vllm-project/vllm/benchmarks/attention_benchmarks/benchmark.py:56:from vllm.v1.atten",
+          "<repos>/vllm-project/vllm/benchmarks/attention_benchmarks/benchmark.py:1393:            is_s",
+          "<repos>/vllm-project/vllm/csrc/rocm/attention_kernels.cuh:1260:            // Standard Paged"
+        ]
+      },
+      "nul_text_off": {
+        "runs": 5,
+        "rc": 0,
+        "median_ms": 69.27,
+        "mean_ms": 69.48,
+        "min_ms": 67.89,
+        "max_ms": 70.91,
+        "p95_ms": 70.91,
+        "stdout_bytes": 329530,
+        "stdout_lines": 1643,
+        "stderr_bytes": 0,
+        "sample_lines": [
+          "<repos>/vllm-project/vllm/README.md:31:- Efficient management of attention key and value mem",
+          "<repos>/vllm-project/vllm/README.md:92:  title={Efficient Memory Management for Large Langua",
+          "<repos>/vllm-project/vllm/benchmarks/attention_benchmarks/benchmark.py:56:from vllm.v1.atten",
+          "<repos>/vllm-project/vllm/benchmarks/attention_benchmarks/benchmark.py:1393:            is_s",
+          "<repos>/vllm-project/vllm/csrc/rocm/attention_kernels.cuh:1260:            // Standard Paged"
+        ]
+      },
+      "overhead_delta_ms": 4.39
+    }
+  ]
+}

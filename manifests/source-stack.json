@@ -1,0 +1,582 @@
+{
+  "version": 1,
+  "totalRepos": 96,
+  "repos": [
+    {
+      "org": "Ascend",
+      "repo": "AscendNPU-IR",
+      "slug": "Ascend/AscendNPU-IR",
+      "url": "https://gitcode.com/Ascend/AscendNPU-IR.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "MindCluster-AscendNPUBurn",
+      "slug": "Ascend/MindCluster-AscendNPUBurn",
+      "url": "https://gitcode.com/Ascend/MindCluster-AscendNPUBurn.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "MindIE-Motor",
+      "slug": "Ascend/MindIE-Motor",
+      "url": "https://gitcode.com/Ascend/MindIE-Motor.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "ascend-deployer",
+      "slug": "Ascend/ascend-deployer",
+      "url": "https://gitcode.com/Ascend/ascend-deployer.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "cann-container-image",
+      "slug": "Ascend/cann-container-image",
+      "url": "https://github.com/Ascend/cann-container-image.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "memcache",
+      "slug": "Ascend/memcache",
+      "url": "https://gitcode.com/Ascend/memcache.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "memfabric_hybrid",
+      "slug": "Ascend/memfabric_hybrid",
+      "url": "https://gitcode.com/Ascend/memfabric_hybrid.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "mind-cluster",
+      "slug": "Ascend/mind-cluster",
+      "url": "https://gitcode.com/Ascend/mind-cluster.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "msagent",
+      "slug": "Ascend/msagent",
+      "url": "https://gitcode.com/Ascend/msagent.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "mscommreport",
+      "slug": "Ascend/mscommreport",
+      "url": "https://gitcode.com/Ascend/mscommreport.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "msmemscope",
+      "slug": "Ascend/msmemscope",
+      "url": "https://gitcode.com/Ascend/msmemscope.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "msmodelslim",
+      "slug": "Ascend/msmodelslim",
+      "url": "https://gitcode.com/Ascend/msmodelslim.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "msmonitor",
+      "slug": "Ascend/msmonitor",
+      "url": "https://gitcode.com/Ascend/msmonitor.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "msopprof",
+      "slug": "Ascend/msopprof",
+      "url": "https://gitcode.com/Ascend/msopprof.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "msprobe",
+      "slug": "Ascend/msprobe",
+      "url": "https://gitcode.com/Ascend/msprobe.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "msprof",
+      "slug": "Ascend/msprof",
+      "url": "https://gitcode.com/Ascend/msprof.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "msprof-analyze",
+      "slug": "Ascend/msprof-analyze",
+      "url": "https://gitcode.com/Ascend/msprof-analyze.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "mspti",
+      "slug": "Ascend/mspti",
+      "url": "https://gitcode.com/Ascend/mspti.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "mssanitizer",
+      "slug": "Ascend/mssanitizer",
+      "url": "https://gitcode.com/Ascend/mssanitizer.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "msserviceprofiler",
+      "slug": "Ascend/msserviceprofiler",
+      "url": "https://gitcode.com/Ascend/msserviceprofiler.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "op-plugin",
+      "slug": "Ascend/op-plugin",
+      "url": "https://gitcode.com/ascend/op-plugin.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "pytorch",
+      "slug": "Ascend/pytorch",
+      "url": "https://github.com/Ascend/pytorch.git"
+    },
+    {
+      "org": "Ascend",
+      "repo": "torchair",
+      "slug": "Ascend/torchair",
+      "url": "https://gitcode.com/ascend/torchair.git"
+    },
+    {
+      "org": "LMCache",
+      "repo": "LMCache",
+      "slug": "LMCache/LMCache",
+      "url": "https://github.com/LMCache/LMCache.git"
+    },
+    {
+      "org": "LMCache",
+      "repo": "LMCache-Ascend",
+      "slug": "LMCache/LMCache-Ascend",
+      "url": "https://github.com/LMCache/LMCache-Ascend.git"
+    },
+    {
+      "org": "MinghuasLab",
+      "repo": "flash-attention-npu",
+      "slug": "MinghuasLab/flash-attention-npu",
+      "url": "https://github.com/MinghuasLab/flash-attention-npu.git"
+    },
+    {
+      "org": "ModelEngine-Group",
+      "repo": "unified-cache-management",
+      "slug": "ModelEngine-Group/unified-cache-management",
+      "url": "https://github.com/ModelEngine-Group/unified-cache-management.git"
+    },
+    {
+      "org": "ai-dynamo",
+      "repo": "nixl",
+      "slug": "ai-dynamo/nixl",
+      "url": "https://github.com/ai-dynamo/nixl.git"
+    },
+    {
+      "org": "cann",
+      "repo": "amct",
+      "slug": "cann/amct",
+      "url": "https://gitcode.com/cann/amct.git"
+    },
+    {
+      "org": "cann",
+      "repo": "asc-comm",
+      "slug": "cann/asc-comm",
+      "url": "https://gitcode.com/cann/asc-comm.git"
+    },
+    {
+      "org": "cann",
+      "repo": "asc-devkit",
+      "slug": "cann/asc-devkit",
+      "url": "https://gitcode.com/cann/asc-devkit.git"
+    },
+    {
+      "org": "cann",
+      "repo": "asc-tools",
+      "slug": "cann/asc-tools",
+      "url": "https://gitcode.com/cann/asc-tools.git"
+    },
+    {
+      "org": "cann",
+      "repo": "ascend-boost-comm",
+      "slug": "cann/ascend-boost-comm",
+      "url": "https://gitcode.com/cann/ascend-boost-comm.git"
+    },
+    {
+      "org": "cann",
+      "repo": "ascend-transformer-boost",
+      "slug": "cann/ascend-transformer-boost",
+      "url": "https://gitcode.com/cann/ascend-transformer-boost.git"
+    },
+    {
+      "org": "cann",
+      "repo": "cann-recipes-infer",
+      "slug": "cann/cann-recipes-infer",
+      "url": "https://gitcode.com/cann/cann-recipes-infer.git"
+    },
+    {
+      "org": "cann",
+      "repo": "cannbot-dsl",
+      "slug": "cann/cannbot-dsl",
+      "url": "https://gitcode.com/cann/cannbot-dsl.git"
+    },
+    {
+      "org": "cann",
+      "repo": "catlass",
+      "slug": "cann/catlass",
+      "url": "https://gitcode.com/cann/catlass.git"
+    },
+    {
+      "org": "cann",
+      "repo": "docs",
+      "slug": "cann/docs",
+      "url": "https://gitcode.com/cann/docs.git"
+    },
+    {
+      "org": "cann",
+      "repo": "driver",
+      "slug": "cann/driver",
+      "url": "https://gitcode.com/cann/driver.git"
+    },
+    {
+      "org": "cann",
+      "repo": "ge",
+      "slug": "cann/ge",
+      "url": "https://gitcode.com/cann/ge.git"
+    },
+    {
+      "org": "cann",
+      "repo": "graph-autofusion",
+      "slug": "cann/graph-autofusion",
+      "url": "https://gitcode.com/cann/graph-autofusion.git"
+    },
+    {
+      "org": "cann",
+      "repo": "hccl",
+      "slug": "cann/hccl",
+      "url": "https://gitcode.com/cann/hccl.git"
+    },
+    {
+      "org": "cann",
+      "repo": "hcomm",
+      "slug": "cann/hcomm",
+      "url": "https://gitcode.com/cann/hcomm.git"
+    },
+    {
+      "org": "cann",
+      "repo": "hixl",
+      "slug": "cann/hixl",
+      "url": "https://gitcode.com/cann/hixl.git"
+    },
+    {
+      "org": "cann",
+      "repo": "metadef",
+      "slug": "cann/metadef",
+      "url": "https://gitcode.com/cann/metadef.git"
+    },
+    {
+      "org": "cann",
+      "repo": "oam-tools",
+      "slug": "cann/oam-tools",
+      "url": "https://gitcode.com/cann/oam-tools.git"
+    },
+    {
+      "org": "cann",
+      "repo": "opbase",
+      "slug": "cann/opbase",
+      "url": "https://gitcode.com/cann/opbase.git"
+    },
+    {
+      "org": "cann",
+      "repo": "ops-cv",
+      "slug": "cann/ops-cv",
+      "url": "https://gitcode.com/cann/ops-cv.git"
+    },
+    {
+      "org": "cann",
+      "repo": "ops-math",
+      "slug": "cann/ops-math",
+      "url": "https://gitcode.com/cann/ops-math.git"
+    },
+    {
+      "org": "cann",
+      "repo": "ops-nn",
+      "slug": "cann/ops-nn",
+      "url": "https://gitcode.com/cann/ops-nn.git"
+    },
+    {
+      "org": "cann",
+      "repo": "ops-ras",
+      "slug": "cann/ops-ras",
+      "url": "https://gitcode.com/cann/ops-ras.git"
+    },
+    {
+      "org": "cann",
+      "repo": "ops-tensor",
+      "slug": "cann/ops-tensor",
+      "url": "https://gitcode.com/cann/ops-tensor.git"
+    },
+    {
+      "org": "cann",
+      "repo": "ops-transformer",
+      "slug": "cann/ops-transformer",
+      "url": "https://gitcode.com/cann/ops-transformer.git"
+    },
+    {
+      "org": "cann",
+      "repo": "release-management",
+      "slug": "cann/release-management",
+      "url": "https://gitcode.com/cann/release-management.git"
+    },
+    {
+      "org": "cann",
+      "repo": "runtime",
+      "slug": "cann/runtime",
+      "url": "https://gitcode.com/cann/runtime.git"
+    },
+    {
+      "org": "cann",
+      "repo": "shmem",
+      "slug": "cann/shmem",
+      "url": "https://gitcode.com/cann/shmem.git"
+    },
+    {
+      "org": "crusoecloud",
+      "repo": "fastokens",
+      "slug": "crusoecloud/fastokens",
+      "url": "https://github.com/crusoecloud/fastokens.git"
+    },
+    {
+      "org": "dottxt-ai",
+      "repo": "outlines-core",
+      "slug": "dottxt-ai/outlines-core",
+      "url": "https://github.com/dottxt-ai/outlines-core.git"
+    },
+    {
+      "org": "fla-org",
+      "repo": "flash-linear-attention",
+      "slug": "fla-org/flash-linear-attention",
+      "url": "https://github.com/fla-org/flash-linear-attention.git"
+    },
+    {
+      "org": "flashserve",
+      "repo": "flash-linear-attention-npu",
+      "slug": "flashserve/flash-linear-attention-npu",
+      "url": "https://github.com/flashserve/flash-linear-attention-npu.git"
+    },
+    {
+      "org": "guidance-ai",
+      "repo": "llguidance",
+      "slug": "guidance-ai/llguidance",
+      "url": "https://github.com/guidance-ai/llguidance.git"
+    },
+    {
+      "org": "hiascend",
+      "repo": "hiascend-docs",
+      "slug": "hiascend/hiascend-docs",
+      "url": "https://github.com/Delva0/hiascend-docs.git"
+    },
+    {
+      "org": "huggingface",
+      "repo": "safetensors",
+      "slug": "huggingface/safetensors",
+      "url": "https://github.com/huggingface/safetensors.git"
+    },
+    {
+      "org": "huggingface",
+      "repo": "tokenizers",
+      "slug": "huggingface/tokenizers",
+      "url": "https://github.com/huggingface/tokenizers.git"
+    },
+    {
+      "org": "huggingface",
+      "repo": "transformers",
+      "slug": "huggingface/transformers",
+      "url": "https://github.com/huggingface/transformers.git"
+    },
+    {
+      "org": "kvcache-ai",
+      "repo": "Mooncake",
+      "slug": "kvcache-ai/Mooncake",
+      "url": "https://github.com/kvcache-ai/Mooncake.git"
+    },
+    {
+      "org": "mindspore",
+      "repo": "dvm",
+      "slug": "mindspore/dvm",
+      "url": "https://gitcode.com/mindspore/dvm.git"
+    },
+    {
+      "org": "mistralai",
+      "repo": "mistral-common",
+      "slug": "mistralai/mistral-common",
+      "url": "https://github.com/mistralai/mistral-common.git"
+    },
+    {
+      "org": "mlc-ai",
+      "repo": "xgrammar",
+      "slug": "mlc-ai/xgrammar",
+      "url": "https://github.com/mlc-ai/xgrammar.git"
+    },
+    {
+      "org": "modelscope",
+      "repo": "modelscope",
+      "slug": "modelscope/modelscope",
+      "url": "https://github.com/modelscope/modelscope.git"
+    },
+    {
+      "org": "openUBMC",
+      "repo": "compute",
+      "slug": "openUBMC/compute",
+      "url": "https://gitcode.com/openUBMC/compute.git"
+    },
+    {
+      "org": "openUBMC",
+      "repo": "event",
+      "slug": "openUBMC/event",
+      "url": "https://gitcode.com/openUBMC/event.git"
+    },
+    {
+      "org": "openUBMC",
+      "repo": "event_mgmt",
+      "slug": "openUBMC/event_mgmt",
+      "url": "https://gitcode.com/openUBMC/event_mgmt.git"
+    },
+    {
+      "org": "openUBMC",
+      "repo": "frudata",
+      "slug": "openUBMC/frudata",
+      "url": "https://gitcode.com/openUBMC/frudata.git"
+    },
+    {
+      "org": "openUBMC",
+      "repo": "general_hardware",
+      "slug": "openUBMC/general_hardware",
+      "url": "https://gitcode.com/openUBMC/general_hardware.git"
+    },
+    {
+      "org": "openUBMC",
+      "repo": "lcn_mgmt",
+      "slug": "openUBMC/lcn_mgmt",
+      "url": "https://gitcode.com/openUBMC/lcn_mgmt.git"
+    },
+    {
+      "org": "openUBMC",
+      "repo": "network_adapter",
+      "slug": "openUBMC/network_adapter",
+      "url": "https://gitcode.com/openUBMC/network_adapter.git"
+    },
+    {
+      "org": "openUBMC",
+      "repo": "pcie_device",
+      "slug": "openUBMC/pcie_device",
+      "url": "https://gitcode.com/openUBMC/pcie_device.git"
+    },
+    {
+      "org": "openUBMC",
+      "repo": "power_mgmt",
+      "slug": "openUBMC/power_mgmt",
+      "url": "https://gitcode.com/openUBMC/power_mgmt.git"
+    },
+    {
+      "org": "openUBMC",
+      "repo": "sensor",
+      "slug": "openUBMC/sensor",
+      "url": "https://gitcode.com/openUBMC/sensor.git"
+    },
+    {
+      "org": "openUBMC",
+      "repo": "sensor_mgmt",
+      "slug": "openUBMC/sensor_mgmt",
+      "url": "https://gitcode.com/openUBMC/sensor_mgmt.git"
+    },
+    {
+      "org": "openUBMC",
+      "repo": "thermal_mgmt",
+      "slug": "openUBMC/thermal_mgmt",
+      "url": "https://gitcode.com/openUBMC/thermal_mgmt.git"
+    },
+    {
+      "org": "openUBMC",
+      "repo": "vpd",
+      "slug": "openUBMC/vpd",
+      "url": "https://gitcode.com/openUBMC/vpd.git"
+    },
+    {
+      "org": "openai",
+      "repo": "harmony",
+      "slug": "openai/harmony",
+      "url": "https://github.com/openai/harmony.git"
+    },
+    {
+      "org": "openeuler",
+      "repo": "GVirt",
+      "slug": "openeuler/GVirt",
+      "url": "https://gitcode.com/openeuler/GVirt.git"
+    },
+    {
+      "org": "openeuler",
+      "repo": "umdk",
+      "slug": "openeuler/umdk",
+      "url": "https://atomgit.com/openeuler/umdk.git"
+    },
+    {
+      "org": "openeuler",
+      "repo": "yuanrong-datasystem",
+      "slug": "openeuler/yuanrong-datasystem",
+      "url": "https://gitcode.com/openeuler/yuanrong-datasystem.git"
+    },
+    {
+      "org": "pytorch",
+      "repo": "pytorch",
+      "slug": "pytorch/pytorch",
+      "url": "https://github.com/pytorch/pytorch.git"
+    },
+    {
+      "org": "ray-project",
+      "repo": "ray",
+      "slug": "ray-project/ray",
+      "url": "https://github.com/ray-project/ray.git"
+    },
+    {
+      "org": "snowflakedb",
+      "repo": "ArcticInference",
+      "slug": "snowflakedb/ArcticInference",
+      "url": "https://github.com/snowflakedb/ArcticInference.git"
+    },
+    {
+      "org": "tile-ai",
+      "repo": "tilelang",
+      "slug": "tile-ai/tilelang",
+      "url": "https://github.com/tile-ai/tilelang.git"
+    },
+    {
+      "org": "triton-lang",
+      "repo": "triton-ascend",
+      "slug": "triton-lang/triton-ascend",
+      "url": "https://github.com/triton-lang/triton-ascend.git"
+    },
+    {
+      "org": "vllm-project",
+      "repo": "compressed-tensors",
+      "slug": "vllm-project/compressed-tensors",
+      "url": "https://github.com/vllm-project/compressed-tensors.git"
+    },
+    {
+      "org": "vllm-project",
+      "repo": "vllm",
+      "slug": "vllm-project/vllm",
+      "url": "https://github.com/vllm-project/vllm.git"
+    },
+    {
+      "org": "vllm-project",
+      "repo": "vllm-ascend",
+      "slug": "vllm-project/vllm-ascend",
+      "url": "https://github.com/vllm-project/vllm-ascend.git"
+    },
+    {
+      "org": "youkaichao",
+      "repo": "depyf",
+      "slug": "youkaichao/depyf",
+      "url": "https://github.com/youkaichao/depyf.git"
+    }
+  ]
+}

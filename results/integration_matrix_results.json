@@ -1,0 +1,172 @@
+{
+  "generated_at": "2026-12-17T07:26:51.220Z",
+  "dsh_version": "0.3.0-rc.3",
+  "node_version": "v26.7.0",
+  "scenarios": [
+    {
+      "scenario": "S1_better_grep_ON",
+      "status": "PASS",
+      "elapsed_ms": 15611,
+      "permission_mode": "workspace-write",
+      "row_patches": [],
+      "builtin_search_hidden": true,
+      "shim_active": true
+    },
+    {
+      "scenario": "S1_better_grep_OFF",
+      "status": "PASS",
+      "elapsed_ms": 1568,
+      "permission_mode": "workspace-write",
+      "row_patches": [
+        {
+          "id": "better-grep",
+          "disabled": true
+        }
+      ],
+      "builtin_search_hidden": false,
+      "shim_active": false
+    },
+    {
+      "scenario": "S2_compressed_and_nul_logs_ON",
+      "status": "PASS",
+      "elapsed_ms": 18077,
+      "permission_mode": "workspace-write",
+      "row_patches": [],
+      "gz_matched": true,
+      "nul_log_matched": true,
+      "elf_skipped": true
+    },
+    {
+      "scenario": "S2_compressed_and_nul_logs_OFF",
+      "status": "PASS",
+      "elapsed_ms": 1550,
+      "permission_mode": "workspace-write",
+      "row_patches": [
+        {
+          "id": "better-grep",
+          "disabled": true
+        }
+      ],
+      "gz_matched": false,
+      "nul_log_matched": false
+    },
+    {
+      "scenario": "S3_stratification_and_spill_cap_ON",
+      "status": "PASS",
+      "elapsed_ms": 15839,
+      "permission_mode": "workspace-write",
+      "row_patches": [],
+      "repos_in_head8": 4,
+      "capped_blob_bytes": 854
+    },
+    {
+      "scenario": "S4_persistent_tmp_bwrap_ON",
+      "status": "PASS",
+      "elapsed_ms": 19110,
+      "permission_mode": "workspace-write",
+      "row_patches": [],
+      "persisted_across_bwrap_calls": true
+    },
+    {
+      "scenario": "S4_persistent_tmp_bwrap_OFF",
+      "status": "PASS",
+      "elapsed_ms": 15499,
+      "permission_mode": "workspace-write",
+      "row_patches": [
+        {
+          "id": "persistent-tmp",
+          "disabled": true
+        }
+      ],
+      "persisted_across_bwrap_calls": false
+    },
+    {
+      "scenario": "S4_readonly_security_invariant",
+      "status": "PASS",
+      "elapsed_ms": 19643,
+      "permission_mode": "read-only",
+      "row_patches": [],
+      "readonly_tmp_blocked": true
+    },
+    {
+      "scenario": "S5_sqlite_and_structured_jit_ON",
+      "status": "PASS",
+      "elapsed_ms": 15825,
+      "permission_mode": "workspace-write",
+      "row_patches": [],
+      "sqlite_pre_steer_fired": true,
+      "sqlite_cli_succeeded": true,
+      "structured_post_hint_fired": true
+    },
+    {
+      "scenario": "S5_jit_OFF",
+      "status": "PASS",
+      "elapsed_ms": 19631,
+      "permission_mode": "workspace-write",
+      "row_patches": [
+        {
+          "id": "jit-hint",
+          "disabled": true
+        }
+      ],
+      "sqlite_pre_steer_fired": false,
+      "structured_post_hint_fired": false
+    },
+    {
+      "scenario": "S6_large_log_tree_vs_git_repo_ON",
+      "status": "PASS",
+      "elapsed_ms": 16868,
+      "permission_mode": "workspace-write",
+      "row_patches": [],
+      "git_repo_false_denies": 0,
+      "log_dir_pre_steer_step": 3,
+      "subsequent_call_allowed": true,
+      "jit_audit_log_written": true
+    },
+    {
+      "scenario": "S7_source_stack_ON",
+      "status": "PASS",
+      "elapsed_ms": 21889,
+      "permission_mode": "workspace-write",
+      "row_patches": [
+        {
+          "id": "ascend-source-stack",
+          "disabled": false,
+          "config": {
+            "sourceStackDir": "<workRoot>/source_stack_ro"
+          }
+        }
+      ],
+      "system_prompt_injected": true,
+      "jit_exempt": true,
+      "bwrap_readonly_enforced": true
+    },
+    {
+      "scenario": "S7_source_stack_OFF",
+      "status": "PASS",
+      "elapsed_ms": 17071,
+      "permission_mode": "workspace-write",
+      "row_patches": [
+        {
+          "id": "ascend-source-stack",
+          "disabled": true,
+          "config": {
+            "sourceStackDir": "<workRoot>/source_stack_ro"
+          }
+        }
+      ],
+      "system_prompt_injected": false
+    }
+  ],
+  "install": {
+    "status": "PASS",
+    "install_ms": 1164,
+    "artifact": "dsh-ascend-debug-toolkit-1.0.0.tgz",
+    "rows_verified": [
+      "better-grep",
+      "persistent-tmp",
+      "jit-hint",
+      "ascend-source-stack"
+    ]
+  }
+}

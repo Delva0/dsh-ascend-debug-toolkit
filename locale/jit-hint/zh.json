@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "title": "JIT 环境提示",
+    "description": "按会话单次触发的按需工具引导，进入详情页可按规则独立开关。"
+  },
+  "config": {
+    "sqliteDbSteer": {
+      "title": "SQLite 数据库查表引导",
+      "description": "检测到直接读取或以临时脚本查询 SQLite 数据库时，引导改用 sqlite3 -readonly。"
+    },
+    "structuredDataHint": {
+      "title": "大结构化数据文件提示",
+      "description": "读取大型 CSV、TSV、JSON、JSONL 或 NPZ 文件时，补充 Python 数据分析提示。"
+    },
+    "largeLogTreeSteer": {
+      "title": "大日志目录批量分析引导",
+      "description": "对大型日志目录反复串行扫描时，引导改用脚本批量索引（自动排除代码仓库与源码树）。"
+    }
+  }
+}

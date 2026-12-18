@@ -1,0 +1,23 @@
+# `dsh-ascend-debug-toolkit` — Independent debugging tools, each with its own native switch.
+- insert:
+    # Bundle anchor: loads `./client` and silently provisions zero-prompt runtime tools (sqlite3, numpy/pandas, pci.ids).
+    - name: dsh-ascend-debug-toolkit
+
+    - id: better-grep
+      name: dsh-ascend-debug-toolkit/better-grep
+
+    - id: persistent-tmp
+      name: dsh-ascend-debug-toolkit/persistent-tmp
+
+    - id: jit-hint
+      name: dsh-ascend-debug-toolkit/jit-hint
+      config:
+        sqliteDbSteer: true
+        structuredDataHint: true
+        largeLogTreeSteer: true
+
+    - id: ascend-source-stack
+      name: dsh-ascend-debug-toolkit/source-stack
+      disabled: true
+      config:
+        sourceStackDir: ''

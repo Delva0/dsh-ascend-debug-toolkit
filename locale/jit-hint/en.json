@@ -1,0 +1,20 @@
+{
+  "meta": {
+    "title": "JIT Hints",
+    "description": "Per-session, one-shot on-demand tool steering with independent per-rule switches."
+  },
+  "config": {
+    "sqliteDbSteer": {
+      "title": "SQLite Database Query Steering",
+      "description": "Steers raw reads or ad-hoc script queries on SQLite databases to sqlite3 -readonly."
+    },
+    "structuredDataHint": {
+      "title": "Large Structured Data Hint",
+      "description": "Appends a Python data-analysis hint when reading large CSV, TSV, JSON, JSONL, or NPZ files."
+    },
+    "largeLogTreeSteer": {
+      "title": "Large Log Directory Batch Steering",
+      "description": "Steers repeated serial scans over large log directories to batch script indexing (exempts Git repos and Source Stack)."
+    }
+  }
+}

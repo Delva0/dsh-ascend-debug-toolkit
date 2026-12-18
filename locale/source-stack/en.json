@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Read-Only Source Stack",
+    "description": "Manages read-only full-history source repositories and zero-weight model metadata under a single local directory with one-click sync."
+  }
+}

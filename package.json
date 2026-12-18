@@ -1,0 +1,83 @@
+{
+  "name": "dsh-ascend-debug-toolkit",
+  "version": "1.0.0",
+  "description": "Modular DSH troubleshooting toolkit for the Ascend ecosystem, with independently toggleable debugging components.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Delva0/dsh-ascend-debug-toolkit.git"
+  },
+  "homepage": "https://github.com/Delva0/dsh-ascend-debug-toolkit#readme",
+  "bugs": {
+    "url": "https://github.com/Delva0/dsh-ascend-debug-toolkit/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24",
+    "dsh": ">=0.3.0-rc.1 <0.4.0"
+  },
+  "exports": {
+    ".": "./plugin/index.mjs",
+    "./better-grep": "./plugin/better-grep.mjs",
+    "./better-grep/locale/*.json": "./locale/better-grep/*.json",
+    "./persistent-tmp": "./plugin/persistent-tmp.mjs",
+    "./persistent-tmp/locale/*.json": "./locale/persistent-tmp/*.json",
+    "./jit-hint": "./plugin/jit-hint.mjs",
+    "./jit-hint/locale/*.json": "./locale/jit-hint/*.json",
+    "./source-stack": "./plugin/source-stack.mjs",
+    "./source-stack/locale/*.json": "./locale/source-stack/*.json",
+    "./client": "./plugin/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "bin",
+    "manifests",
+    "plugin",
+    "scripts",
+    "locale",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "docs"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ],
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "test": "node tests/run_all.mjs",
+    "test:unit": "node --test tests/unit/test_plugin_unit.mjs tests/unit/test_client_panel.mjs && python3 tests/unit/test_grep_cli.py",
+    "test:integration": "node --test tests/integration/test_dsh_live_install.mjs",
+    "bench": "python3 tests/integration/bench_micro.py",
+    "install:dsh": "node scripts/install.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-agent": ">=0.3.0-rc.1 <0.4.0",
+    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.1 <0.4.0",
+    "@deepseek-ai/dsh-shell": ">=0.3.0-rc.1 <0.4.0",
+    "@deepseek-ai/dsh-shell-env": ">=0.3.0-rc.1 <0.4.0",
+    "@deepseek-ai/dsh-tools": ">=0.3.0-rc.1 <0.4.0",
+    "@deepseek-ai/dsh-util-ripgrep": ">=0.3.0-rc.1 <0.4.0",
+    "@deepseek-ai/schemastery": ">=3.18.0 <4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-agent": { "optional": true },
+    "@deepseek-ai/dsh-shell": { "optional": true },
+    "@deepseek-ai/dsh-shell-env": { "optional": true },
+    "@deepseek-ai/dsh-util-ripgrep": { "optional": true }
+  }
+}
