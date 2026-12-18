@@ -15,7 +15,17 @@ import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
-import { IS_WIN, expandUserPath, findExecutableOnHost, findRealPythonOnHost, isSameOrUnderPath } from './_shared.mjs';
+import {
+  IS_WIN,
+  expandUserPath,
+  findExecutableOnHost,
+  findRealPythonOnHost,
+  isSameOrUnderPath,
+  patchToolkitPrefs,
+  readJsonBody,
+  readToolkitPrefs,
+  sendJson,
+} from './_shared.mjs';
 
 let Schema = null;
 try {
@@ -317,7 +327,80 @@ export async function apply(ctx, rawConfig = {}) {
   }
 
   const cfg = rawConfig || {};
-  const isRuleEnabled = (key) => readVolatileBool(cfg[key], true);
+  const initialJitPrefs = readToolkitPrefs(ctx).jitHint;
+  const jitPrefs = initialJitPrefs && typeof initialJitPrefs === 'object' ? { ...initialJitPrefs } : {};
+  const JIT_RULE_KEYS = ['sqliteDbSteer', 'structuredDataHint', 'largeLogTreeSteer'];
+  const isRuleEnabled = (key) => (
+    Object.hasOwn(jitPrefs, key) && typeof jitPrefs[key] === 'boolean'
+      ? jitPrefs[key]
+      : readVolatileBool(cfg[key], true)
+  );
+  const getRulesSnapshot = () => ({
+    sqliteDbSteer: isRuleEnabled('sqliteDbSteer'),
+    structuredDataHint: isRuleEnabled('structuredDataHint'),
+    largeLogTreeSteer: isRuleEnabled('largeLogTreeSteer'),
+  });
+
+  ctx.inject?.(['settings'], (child) => {
+    child.effect(() => child.settings.configure({ auto: false }, ctx.fiber));
+  });
+
+  ctx.inject?.(['webServer'], (webCtx) => {
+    if (!webCtx.webServer || typeof webCtx.webServer.register !== 'function') return;
+    const API_PREFIX = '/ascend-debug-toolkit-jit';
+    webCtx.effect(
+      () =>
+        webCtx.webServer.register({
+          kind: 'prefix',
+          auth: 'required',
+          path: API_PREFIX,
+          handler: async (req, res, peer) => {
+            if (peer?.principal?.kind !== 'owner') {
+              sendJson(res, 403, { error: 'Owner access required' });
+              return;
+            }
+            const parsedUrl = new URL(String(req.url || '/'), 'http://localhost');
+            const subPath = parsedUrl.pathname
+              .slice(API_PREFIX.length)
+              .replace(/^\/+/, '')
+              .replace(/\/+$/, '');
+
+            if (req.method === 'GET' && subPath === 'config') {
+              sendJson(res, 200, { ok: true, rules: getRulesSnapshot() });
+              return;
+            }
+
+            if (req.method === 'POST' && subPath === 'config') {
+              let body;
+              try {
+                body = await readJsonBody(req);
+              } catch (err) {
+                sendJson(res, 400, { error: `Invalid JSON body: ${String(err.message || err)}` });
+                return;
+              }
+              const patch = {};
+              for (const k of JIT_RULE_KEYS) {
+                if (Object.hasOwn(body, k)) {
+                  if (typeof body[k] !== 'boolean') {
+                    sendJson(res, 400, { error: `${k} must be a boolean` });
+                    return;
+                  }
+                  patch[k] = body[k];
+                }
+              }
+              if (Object.keys(patch).length > 0) {
+                Object.assign(jitPrefs, patchToolkitPrefs(ctx, 'jitHint', patch));
+              }
+              sendJson(res, 200, { ok: true, rules: getRulesSnapshot() });
+              return;
+            }
+
+            sendJson(res, 404, { error: `Unknown endpoint: ${subPath}` });
+          },
+        }),
+      'ascend-jit-hint: web api',
+    );
+  });
 
   const getDshHome = () => ctx.get?.('shellEnv')?.dshHome || process.env.DSH_HOME || '';
   const getRuntime = createLocalRuntimeChecker(ctx);

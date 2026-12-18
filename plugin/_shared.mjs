@@ -7,7 +7,18 @@
  *   and path containment helpers supporting Linux, macOS, and Windows DSH Desktop App.
  */
 
-import { accessSync, constants, existsSync, realpathSync, statSync } from 'node:fs';
+import {
+  accessSync,
+  constants,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 
@@ -316,4 +327,86 @@ export function preserveTmpHostedToolDirs(argv, policy, roDirs) {
   }
   out.splice(sepIdx, 0, ...insertions);
   return out;
+}
+
+const PREFS_FILENAME = 'ascend-debug-toolkit-prefs.json';
+
+/** Resolve per-profile durable preferences file path (empty in ephemeral test contexts). */
+export function resolvePrefsFilePath(ctx) {
+  const dir = ctx?.get?.('profileContext')?.dir
+    || ctx?.get?.('shellEnv')?.dshHome
+    || process.env.DSH_HOME
+    || '';
+  return dir ? join(dir, PREFS_FILENAME) : '';
+}
+
+export function readToolkitPrefs(ctx) {
+  const filePath = resolvePrefsFilePath(ctx);
+  if (!filePath || !existsSync(filePath)) return {};
+  try {
+    const parsed = JSON.parse(readFileSync(filePath, 'utf8'));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function patchToolkitPrefs(ctx, section, patch) {
+  const filePath = resolvePrefsFilePath(ctx);
+  const current = readToolkitPrefs(ctx);
+  const prevSection = current[section] && typeof current[section] === 'object' && !Array.isArray(current[section])
+    ? current[section]
+    : {};
+  const nextSection = { ...prevSection, ...patch };
+  const next = { ...current, [section]: nextSection };
+  if (filePath) {
+    mkdirSync(dirname(filePath), { recursive: true });
+    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+    writeFileSync(tmpPath, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+    try {
+      renameSync(tmpPath, filePath);
+    } catch {
+      writeFileSync(filePath, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+      try {
+        rmSync(tmpPath, { force: true });
+      } catch {
+        // ignore
+      }
+    }
+  }
+  return nextSection;
+}
+
+export function sendJson(res, statusCode, payload) {
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  });
+  res.end(JSON.stringify(payload));
+}
+
+export function readJsonBody(req, maxBytes = 64 * 1024) {
+  return new Promise((resolveBody, rejectBody) => {
+    const chunks = [];
+    let total = 0;
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        rejectBody(new Error('Request body too large'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      const raw = Buffer.concat(chunks).toString('utf8').trim();
+      if (!raw) return resolveBody({});
+      try {
+        resolveBody(JSON.parse(raw));
+      } catch (err) {
+        rejectBody(err);
+      }
+    });
+    req.on('error', rejectBody);
+  });
 }

@@ -42,7 +42,11 @@ import {
   attachServiceHook,
   expandUserPath,
   findExecutableOnHost,
+  patchToolkitPrefs,
   preserveTmpHostedToolDirs,
+  readJsonBody,
+  readToolkitPrefs,
+  sendJson,
 } from './_shared.mjs';
 
 export { expandUserPath };
@@ -306,8 +310,8 @@ export function inspectSourceStackDir(rawDir) {
 }
 
 /** Format read-only Git clone prompt for `repos/` (and `models/` when present) under `<root>`. */
-export function formatSourceStackPrompt(rawConfig) {
-  const dir = resolveSourceStackDir(rawConfig);
+export function formatSourceStackPrompt(rawConfig, overrideDir = undefined) {
+  const dir = overrideDir !== undefined ? expandUserPath(overrideDir) : resolveSourceStackDir(rawConfig);
   const info = inspectSourceStackDir(dir);
   if (!info.exists || !info.isDirectory) return '';
 
@@ -1650,43 +1654,29 @@ export function createSourceStackSyncManager() {
   return { getState, start, cancel };
 }
 
-function sendJson(res, statusCode, payload) {
-  res.writeHead(statusCode, {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store',
-  });
-  res.end(JSON.stringify(payload));
-}
-
-function readJsonBody(req, maxBytes = 64 * 1024) {
-  return new Promise((resolveBody, rejectBody) => {
-    const chunks = [];
-    let total = 0;
-    req.on('data', (chunk) => {
-      total += chunk.length;
-      if (total > maxBytes) {
-        rejectBody(new Error('Request body too large'));
-        req.destroy();
-        return;
-      }
-      chunks.push(chunk);
-    });
-    req.on('end', () => {
-      const raw = Buffer.concat(chunks).toString('utf8').trim();
-      if (!raw) return resolveBody({});
-      try {
-        resolveBody(JSON.parse(raw));
-      } catch (err) {
-        rejectBody(err);
-      }
-    });
-    req.on('error', rejectBody);
-  });
-}
-
 export async function apply(ctx, rawConfig = {}) {
   const syncManager = createSourceStackSyncManager();
   ctx.effect?.(() => () => syncManager.cancel(), 'ascend-source-stack: sync manager');
+
+  const initialPrefs = readToolkitPrefs(ctx).sourceStack;
+  const sourcePrefs = initialPrefs && typeof initialPrefs === 'object' ? { ...initialPrefs } : {};
+
+  const getConfiguredDirRaw = () => (
+    Object.hasOwn(sourcePrefs, 'sourceStackDir')
+      ? String(sourcePrefs.sourceStackDir || '')
+      : readVolatileString(rawConfig?.sourceStackDir)
+  );
+  const getConfiguredConcurrency = () => (
+    Object.hasOwn(sourcePrefs, 'syncConcurrency')
+      ? resolveSyncConcurrency(null, sourcePrefs.syncConcurrency)
+      : resolveSyncConcurrency(rawConfig)
+  );
+  const getEffectiveDir = () => {
+    const configured = getConfiguredDirRaw().trim();
+    if (configured) return expandUserPath(configured);
+    if (Object.hasOwn(sourcePrefs, 'sourceStackDir')) return '';
+    return expandUserPath(process.env.ASCEND_SOURCE_STACK_DIR || '');
+  };
 
   ctx.inject?.(['settings'], (child) => {
     child.effect(() => child.settings.configure({ auto: false }, ctx.fiber));
@@ -1705,7 +1695,7 @@ export async function apply(ctx, rawConfig = {}) {
     attachServiceHook(sandboxProxy, 'confine', async function wrapConfine(next, argv, policy, signal) {
       const confined = await next(argv, policy, signal);
       if (!confined || !Array.isArray(confined.argv)) return confined;
-      const dir = resolveSourceStackDir(rawConfig);
+      const dir = getEffectiveDir();
       if (!dir) return confined;
       const patched = preserveTmpHostedToolDirs(confined.argv, policy, [dir]);
       return patched === confined.argv ? confined : { ...confined, argv: patched };
@@ -1732,7 +1722,7 @@ export async function apply(ctx, rawConfig = {}) {
           },
         },
         resolve() {
-          const dir = resolveSourceStackDir(rawConfig);
+          const dir = getEffectiveDir();
           const info = inspectSourceStackDir(dir);
           if (!info.exists || !info.isDirectory) return {};
           const env = { DSH_ASCEND_SOURCE_STACK_DIR: info.path };
@@ -1756,7 +1746,7 @@ export async function apply(ctx, rawConfig = {}) {
             name: 'ascend-debug-toolkit:source-stack',
             order: 520,
             interpolate: false,
-            text: (context) => (onLocalMachine(context) ? formatSourceStackPrompt(rawConfig) : ''),
+            text: (context) => (onLocalMachine(context) ? formatSourceStackPrompt(rawConfig, getEffectiveDir()) : ''),
             retirement: 'The full-stack source tree path is no longer active.',
           }),
         'ascend-source-stack: systemPrompt',
@@ -1786,7 +1776,7 @@ export async function apply(ctx, rawConfig = {}) {
 
               if (req.method === 'GET' && subPath === 'status') {
                 const queryDir = parsedUrl.searchParams.get('dir');
-                const effectiveDir = queryDir !== null && queryDir !== '' ? queryDir : resolveSourceStackDir(rawConfig);
+                const effectiveDir = queryDir !== null && queryDir !== '' ? queryDir : getEffectiveDir();
                 const repoManifest = loadSourceStackManifest();
                 const modelsManifest = loadModelsStackManifest();
                 const syncState = syncManager.getState();
@@ -1809,11 +1799,11 @@ export async function apply(ctx, rawConfig = {}) {
                     syncFinishedAt: syncState.finishedAt,
                   };
                 }
-                const rawConfiguredDir = readVolatileString(rawConfig?.sourceStackDir);
+                const rawConfiguredDir = getConfiguredDirRaw();
                 sendJson(res, 200, {
                   configuredDir: rawConfiguredDir,
                   resolvedConfiguredDir: expandUserPath(rawConfiguredDir),
-                  syncConcurrency: resolveSyncConcurrency(rawConfig),
+                  syncConcurrency: getConfiguredConcurrency(),
                   envDir: process.env.ASCEND_SOURCE_STACK_DIR || '',
                   suggestedDir: defaultSuggestedSourceStackDir(),
                   manifestTotal: repoManifest.totalRepos || (repoManifest.repos?.length ?? 0),
@@ -1821,6 +1811,46 @@ export async function apply(ctx, rawConfig = {}) {
                   missingCount,
                   sourceStack,
                   sync: syncState,
+                });
+                return;
+              }
+
+              if (req.method === 'POST' && subPath === 'config') {
+                let body;
+                try {
+                  body = await readJsonBody(req);
+                } catch (err) {
+                  sendJson(res, 400, { error: `Invalid JSON body: ${String(err.message || err)}` });
+                  return;
+                }
+                const patch = {};
+                if (Object.hasOwn(body, 'sourceStackDir')) {
+                  if (typeof body.sourceStackDir !== 'string') {
+                    sendJson(res, 400, { error: 'sourceStackDir must be a string' });
+                    return;
+                  }
+                  patch.sourceStackDir = body.sourceStackDir.trim();
+                }
+                if (Object.hasOwn(body, 'syncConcurrency')) {
+                  const n = Number(body.syncConcurrency);
+                  if (!Number.isFinite(n) || n < 1 || n > 64) {
+                    sendJson(res, 400, { error: 'syncConcurrency must be a number between 1 and 64' });
+                    return;
+                  }
+                  patch.syncConcurrency = Math.floor(n);
+                }
+                if (Object.keys(patch).length > 0) {
+                  Object.assign(sourcePrefs, patchToolkitPrefs(ctx, 'sourceStack', patch));
+                  if (Object.hasOwn(patch, 'sourceStackDir')) {
+                    cachedInspect = { dir: '', ts: 0, value: null, syncFinishedAt: null };
+                  }
+                }
+                const rawConfiguredDir = getConfiguredDirRaw();
+                sendJson(res, 200, {
+                  ok: true,
+                  configuredDir: rawConfiguredDir,
+                  resolvedConfiguredDir: expandUserPath(rawConfiguredDir),
+                  syncConcurrency: getConfiguredConcurrency(),
                 });
                 return;
               }
@@ -1834,8 +1864,8 @@ export async function apply(ctx, rawConfig = {}) {
                   return;
                 }
                 const started = syncManager.start({
-                  targetDir: body.targetDir || resolveSourceStackDir(rawConfig),
-                  concurrency: resolveSyncConcurrency(rawConfig, body.concurrency),
+                  targetDir: body.targetDir || getEffectiveDir(),
+                  concurrency: resolveSyncConcurrency(null, body.concurrency ?? getConfiguredConcurrency()),
                   mode: body.mode,
                   slugs: Array.isArray(body.slugs) ? body.slugs : undefined,
                 });
@@ -1867,7 +1897,7 @@ export async function apply(ctx, rawConfig = {}) {
         name: 'ascend-debug-toolkit:source-stack',
         order: 520,
         interpolate: false,
-        text: (context) => (onLocalMachine(context) ? formatSourceStackPrompt(rawConfig) : ''),
+        text: (context) => (onLocalMachine(context) ? formatSourceStackPrompt(rawConfig, getEffectiveDir()) : ''),
         retirement: 'The full-stack source tree path is no longer active.',
       });
     }
@@ -1878,9 +1908,9 @@ export async function apply(ctx, rawConfig = {}) {
   }
 
   ctx.provide?.('ascendSourceStack', {
-    getDir: () => resolveSourceStackDir(rawConfig),
-    getPrompt: () => formatSourceStackPrompt(rawConfig),
-    inspect: (dir) => inspectSourceStackDir(dir ?? resolveSourceStackDir(rawConfig)),
+    getDir: () => getEffectiveDir(),
+    getPrompt: () => formatSourceStackPrompt(rawConfig, getEffectiveDir()),
+    inspect: (dir) => inspectSourceStackDir(dir ?? getEffectiveDir()),
     syncManager,
   });
 }

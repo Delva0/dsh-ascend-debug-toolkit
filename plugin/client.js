@@ -62,6 +62,10 @@ window.__ModuleLoader__.load({
     const JIT_ROW_ID = 'jit-hint';
     const JIT_ROW_KEY = `dsh-ascend-debug-toolkit#${JIT_ROW_ID}`;
     const API_BASE = '/ascend-debug-toolkit';
+    const JIT_API_BASE = '/ascend-debug-toolkit-jit';
+
+    let cachedSourceStatus = null;
+    let cachedJitRules = null;
 
     const JIT_RULES = ['sqliteDbSteer', 'structuredDataHint', 'largeLogTreeSteer'];
 
@@ -198,9 +202,9 @@ window.__ModuleLoader__.load({
       return Boolean(na) && na === nb;
     }
 
-    async function apiJson(path, options) {
+    async function fetchJson(url, options) {
       if (typeof globalThis.fetch !== 'function') return null;
-      const res = await globalThis.fetch(`${API_BASE}${path}`, {
+      const res = await globalThis.fetch(url, {
         credentials: 'same-origin',
         headers: options?.body ? { 'Content-Type': 'application/json' } : undefined,
         ...options,
@@ -210,29 +214,99 @@ window.__ModuleLoader__.load({
       return data;
     }
 
+    function apiJson(path, options) {
+      return fetchJson(`${API_BASE}${path}`, options);
+    }
+
+    function jitApiJson(path, options) {
+      return fetchJson(`${JIT_API_BASE}${path}`, options);
+    }
+
     function JitHintConfig({ view, t, useJitHintForm, setField }) {
+      const isPage = view !== 'summary';
       const formState = useJitHintForm((s) => s) || { status: 'loading', writable: false, value: {} };
       const active = formState.status === 'ready';
       const writable = Boolean(formState.writable);
+      const [rules, setRules] = useState(cachedJitRules || null);
       const [busyKey, setBusyKey] = useState(null);
       const [errorText, setErrorText] = useState(null);
+      const mountedRef = useRef(true);
 
-      if (view === 'summary') return null;
+      useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+          mountedRef.current = false;
+        };
+      }, []);
+
+      useEffect(() => {
+        if (!isPage || !active || typeof globalThis.fetch !== 'function') return;
+        let cancelled = false;
+        jitApiJson('/config')
+          .then((data) => {
+            if (!cancelled && mountedRef.current && data?.rules) {
+              cachedJitRules = data.rules;
+              setRules(data.rules);
+            }
+          })
+          .catch(() => {});
+        return () => {
+          cancelled = true;
+        };
+      }, [isPage, active]);
+
+      if (!isPage) return null;
       if (!active) {
         return h('div', { className: 'adt-ss-desc' }, t('enableFirst'));
       }
 
+      const currentRule = (key) => {
+        if (rules && typeof rules[key] === 'boolean') return rules[key];
+        return formState.value?.[key] !== false;
+      };
+
       const toggleRule = async (key, next) => {
         if (!writable || busyKey) return;
+        const boolVal = Boolean(next);
+        const prevRules = rules;
+        const optimistic = {
+          sqliteDbSteer: currentRule('sqliteDbSteer'),
+          structuredDataHint: currentRule('structuredDataHint'),
+          largeLogTreeSteer: currentRule('largeLogTreeSteer'),
+          [key]: boolVal,
+        };
         setBusyKey(key);
         setErrorText(null);
+        if (typeof globalThis.fetch === 'function') {
+          cachedJitRules = optimistic;
+          setRules(optimistic);
+          try {
+            const resp = await jitApiJson('/config', {
+              method: 'POST',
+              body: JSON.stringify({ [key]: boolVal }),
+            });
+            if (mountedRef.current && resp?.rules) {
+              cachedJitRules = resp.rules;
+              setRules(resp.rules);
+            }
+          } catch {
+            if (mountedRef.current) {
+              cachedJitRules = prevRules;
+              setRules(prevRules);
+              setErrorText(t('saveFailed'));
+            }
+          } finally {
+            if (mountedRef.current) setBusyKey(null);
+          }
+          return;
+        }
         try {
-          const ok = await Promise.resolve(setField(key, Boolean(next)));
+          const ok = await Promise.resolve(setField(key, boolVal));
           if (ok === false) setErrorText(t('saveFailed'));
         } catch {
           setErrorText(t('saveFailed'));
         } finally {
-          setBusyKey(null);
+          if (mountedRef.current) setBusyKey(null);
         }
       };
 
@@ -241,7 +315,7 @@ window.__ModuleLoader__.load({
         { className: 'adt-jit-list' },
         h('style', null, LAYOUT_CSS),
         ...JIT_RULES.map((key) => {
-          const checked = formState.value?.[key] !== false;
+          const checked = currentRule(key);
           const label = t(`${key}Title`);
           const desc = t(`${key}Desc`);
           return h(
@@ -270,15 +344,20 @@ window.__ModuleLoader__.load({
       const formState = useSourceStackForm((s) => s) || { status: 'loading', writable: false, value: {} };
       const active = formState.status === 'ready';
       const writable = Boolean(formState.writable);
-      const configuredDir = String(formState.value?.sourceStackDir || '');
-      const configuredConcurrency = Number(formState.value?.syncConcurrency) || 16;
+      const formConfiguredDir = String(formState.value?.sourceStackDir || '');
+      const formConfiguredConcurrency = Number(formState.value?.syncConcurrency) || 16;
 
-      const [dirDraft, setDirDraft] = useState(configuredDir);
+      const [status, setStatus] = useState(cachedSourceStatus);
+      const configuredDir = status && typeof status.configuredDir === 'string'
+        ? status.configuredDir
+        : formConfiguredDir;
+      const configuredConcurrency = Number(status?.syncConcurrency) || formConfiguredConcurrency;
+
+      const [dirDraft, setDirDraft] = useState(configuredDir || cachedSourceStatus?.envDir || '');
       const [concurrency, setConcurrency] = useState(configuredConcurrency);
       const [dirDirty, setDirDirty] = useState(false);
       const [saving, setSaving] = useState(false);
       const [pickerOpen, setPickerOpen] = useState(false);
-      const [status, setStatus] = useState(null);
       const [errorText, setErrorText] = useState(null);
       const autoSavedRef = useRef(null);
       const mountedRef = useRef(true);
@@ -294,6 +373,14 @@ window.__ModuleLoader__.load({
         };
       }, []);
 
+      const applyStatus = (updater) => {
+        setStatus((prev) => {
+          const next = typeof updater === 'function' ? updater(prev) : updater;
+          if (next) cachedSourceStatus = next;
+          return next;
+        });
+      };
+
       const fetchStatus = async (probeDir) => {
         if (!isPage || !active) return null;
         const seq = ++statusReqSeqRef.current;
@@ -301,7 +388,7 @@ window.__ModuleLoader__.load({
           const qs = probeDir ? `?dir=${encodeURIComponent(probeDir)}` : '';
           const data = await apiJson(`/status${qs}`);
           if (mountedRef.current && seq === statusReqSeqRef.current && data) {
-            setStatus(data);
+            applyStatus(data);
           }
           return data;
         } catch (err) {
@@ -310,6 +397,33 @@ window.__ModuleLoader__.load({
           }
           return null;
         }
+      };
+
+      const persistSourceConfig = async (patch) => {
+        if (typeof globalThis.fetch === 'function') {
+          const resp = await apiJson('/config', {
+            method: 'POST',
+            body: JSON.stringify(patch),
+          });
+          if (mountedRef.current && resp) {
+            applyStatus((prev) => ({
+              ...(prev || {}),
+              ...(typeof resp.configuredDir === 'string' ? { configuredDir: resp.configuredDir } : {}),
+              ...(typeof resp.resolvedConfiguredDir === 'string'
+                ? { resolvedConfiguredDir: resp.resolvedConfiguredDir }
+                : {}),
+              ...(Number.isFinite(Number(resp.syncConcurrency))
+                ? { syncConcurrency: Number(resp.syncConcurrency) }
+                : {}),
+            }));
+          }
+          return true;
+        }
+        for (const [k, v] of Object.entries(patch)) {
+          const ok = await Promise.resolve(setField(k, v));
+          if (ok === false) return false;
+        }
+        return true;
       };
 
       useEffect(() => {
@@ -326,8 +440,8 @@ window.__ModuleLoader__.load({
 
       useEffect(() => {
         if (!isPage || !active) return;
-        fetchStatus(configuredDir);
-      }, [isPage, active, configuredDir]);
+        fetchStatus();
+      }, [isPage, active]);
 
       const sync = status?.sync || { status: 'idle' };
       const isCancelling = sync.status === 'cancelling';
@@ -368,8 +482,13 @@ window.__ModuleLoader__.load({
           autoSavedRef.current = sync.finishedAt;
           setDirDraft(sync.targetDir);
           setDirDirty(false);
-          Promise.resolve(setField('sourceStackDir', sync.targetDir))
-            .then(() => fetchStatus(sync.targetDir))
+          persistSourceConfig({ sourceStackDir: sync.targetDir })
+            .then(() => {
+              if (!sameDirPath(status?.sourceStack?.path, sync.targetDir)) {
+                return fetchStatus(sync.targetDir);
+              }
+              return null;
+            })
             .catch(() => {});
           return;
         }
@@ -411,7 +530,7 @@ window.__ModuleLoader__.load({
         setSaving(true);
         setErrorText(null);
         try {
-          const ok = await Promise.resolve(setField('sourceStackDir', trimmed));
+          const ok = await persistSourceConfig({ sourceStackDir: trimmed });
           if (ok === false) {
             setErrorText(t('saveFailed'));
           } else {
@@ -421,18 +540,19 @@ window.__ModuleLoader__.load({
         } catch {
           setErrorText(t('saveFailed'));
         } finally {
-          setSaving(false);
+          if (mountedRef.current) setSaving(false);
         }
       };
 
       const updateConcurrency = async (nextStr) => {
         const nextNum = Number(nextStr) || 16;
+        if (nextNum === concurrency && nextNum === configuredConcurrency) return;
         setConcurrency(nextNum);
         if (!writable || nextNum === configuredConcurrency) return;
         try {
-          await Promise.resolve(setField('syncConcurrency', nextNum));
+          await persistSourceConfig({ syncConcurrency: nextNum });
         } catch {
-          // keep local selection even if form write fails
+          // keep local selection even if write fails
         }
       };
 
@@ -447,7 +567,7 @@ window.__ModuleLoader__.load({
             method: 'POST',
             body: JSON.stringify(payload),
           });
-          if (resp?.sync) setStatus((prev) => (prev ? { ...prev, sync: resp.sync } : prev));
+          if (resp?.sync) applyStatus((prev) => (prev ? { ...prev, sync: resp.sync } : prev));
         } catch (err) {
           setErrorText(String(err?.message || err));
         }
@@ -455,10 +575,10 @@ window.__ModuleLoader__.load({
 
       const cancelSync = async () => {
         if (isCancelling) return;
-        setStatus((prev) => (prev?.sync ? { ...prev, sync: { ...prev.sync, status: 'cancelling' } } : prev));
+        applyStatus((prev) => (prev?.sync ? { ...prev, sync: { ...prev.sync, status: 'cancelling' } } : prev));
         try {
           const resp = await apiJson('/sync/cancel', { method: 'POST', body: '{}' });
-          if (resp?.sync) setStatus((prev) => (prev ? { ...prev, sync: resp.sync } : prev));
+          if (resp?.sync) applyStatus((prev) => (prev ? { ...prev, sync: resp.sync } : prev));
         } catch {
           // ignore
         }
