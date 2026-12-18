@@ -557,8 +557,8 @@ export function stratifyGrepMatches(matches, searchRoot = '.') {
 }
 
 /**
- * Enhance DSH's native `tool:grep` in place via `tools/execute` while leaving both `tool:glob`
- * and `tool:grep` enabled (preserving parallel concurrency, UI Search Cards, and spill files).
+ * Enhance DSH's built-in `grep` tool in place via `tools/execute` (preserving parallel
+ * concurrency, native search cards, and formatted spill files).
  */
 export function attachBuiltinGrepEnhancer(ctx, { rgBinPath, resolvePython }) {
   let SearchErrorCtor = null;
