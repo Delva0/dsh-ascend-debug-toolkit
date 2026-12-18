@@ -1,6 +1,6 @@
 {
   "name": "dsh-ascend-debug-toolkit",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Modular DSH troubleshooting toolkit for the Ascend ecosystem, with independently toggleable debugging components.",
   "repository": {
     "type": "git",

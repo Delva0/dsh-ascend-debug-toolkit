@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import http from 'node:http';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { chmodSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -667,7 +667,7 @@ test('Tool 4 Source Stack: single parent root (repos/ + models/), full clone, up
     assert.equal(host.services.systemPrompt.render(), '', 'systemPrompt must retire when source-stack disposes');
     sJh.dispose();
   } finally {
-    rmSync(tmp, { recursive: true, force: true });
+    try { rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 150 }); } catch {}
   }
 });
 
@@ -867,7 +867,7 @@ test('Source Stack incremental modes: mode="failed" and mode="missing" skip alre
     assert.equal(mgr.getState().updated, 0);
     assert.equal(sourceStack.countMissingManifestItems(targetDir, manFixed, { models: [] }), 0);
   } finally {
-    rmSync(tmp, { recursive: true, force: true });
+    try { rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 150 }); } catch {}
   }
 });
 
@@ -1036,4 +1036,279 @@ test('Stealth Better Grep exposes bundled rg on PATH, isolates bin/win on Window
   assert.ok((seenTermSpec?.env?.PATH || '').startsWith(betterGrep.SHIM_BIN_DIR));
   assert.equal(seenTermSpec?.env?.ASCEND_BETTER_GREP_MAX_COLUMNS, '800');
   sBg.dispose();
+});
+
+test('Source Stack restricted proxy: detects HTML 403/413, preserves proxy diagnostics, unshallows --no-tags, and batches refs/tags adaptively on both update and fresh clone', async () => {
+  // 1. Unit checks for proxy block detection, diagnostic extraction, secret redaction, and ref parsers
+  const verboseProxyStderr = [
+    '=> Send header: Authorization: Basic c2VjcmV0OnRva2VuMTIz',
+    '<= Recv header: HTTP/1.1 200 OK',
+    '<= Recv header: Server: GitHub.com',
+    '<= Recv header: HTTP/1.1 403 Forbidden',
+    '<= Recv header: Content-Type: text/html',
+    '<= Recv header: Content-Length: 5805',
+    '<= Recv header: Server: netentsec_page_push',
+    '<html><head><title>HIS Proxy Notification</title></head><body>Restricted files to upload this website</body></html>',
+    'error: RPC failed; HTTP 403 curl 22 The requested URL returned error: 403',
+  ].join('\n');
+
+  assert.equal(sourceStack.isProxyBlockError(verboseProxyStderr), true);
+  assert.equal(sourceStack.isTransientNetworkFailure(verboseProxyStderr, 128), true);
+  const diag = sourceStack.extractProxyDiagnostics(verboseProxyStderr);
+  assert.equal(diag.httpCode, '403');
+  assert.equal(diag.server, 'netentsec_page_push', 'must pick Server header from the 403 block response, not earlier 200 OK GitHub.com');
+  assert.equal(diag.notice, 'HIS Proxy Notification');
+  const sanitized = sourceStack.sanitizeGitError(verboseProxyStderr, 128);
+  assert.ok(!sanitized.includes('c2VjcmV0'), 'must never leak Authorization token');
+  assert.match(sanitized, /proxy upload limit/i);
+  assert.match(sanitized, /netentsec_page_push/);
+  assert.match(sanitized, /HIS Proxy Notification/);
+
+  // Non-verbose RPC 403 & 413 also recognized as proxy upload limit (not permanent auth)
+  const rawRpc403 = 'error: RPC failed; HTTP 403 curl 22 The requested URL returned error: 403\nfatal: expected flush after ref listing';
+  assert.equal(sourceStack.isProxyBlockError(rawRpc403), true);
+  assert.equal(sourceStack.isTransientNetworkFailure(rawRpc403, 128), true);
+  assert.match(sourceStack.sanitizeGitError(rawRpc403, 128), /proxy upload limit.*HTTP 403/i);
+
+  const raw413 = 'error: RPC failed; HTTP 413 curl 22 The requested URL returned error: 413';
+  assert.equal(sourceStack.isProxyBlockError(raw413), true);
+  assert.match(sourceStack.sanitizeGitError(raw413, 128), /proxy upload limit.*HTTP 413/i);
+
+  // Real GitHub auth/404/permission errors stay permanent (NOT misclassified as proxy block)
+  assert.equal(sourceStack.isProxyBlockError('remote: Repository not found.\nfatal: repository not found'), false);
+  assert.equal(sourceStack.isProxyBlockError('fatal: Authentication failed for https://github.com/a/b.git/'), false);
+  assert.equal(sourceStack.isProxyBlockError("remote: Permission to org/repo.git denied to user.\nfatal: unable to access 'https://github.com/org/repo.git/': The requested URL returned error: 403"), false);
+  assert.equal(sourceStack.isTransientNetworkFailure("remote: Permission to org/repo.git denied to user.\nfatal: unable to access 'https://github.com/org/repo.git/': The requested URL returned error: 403", 128), false);
+
+  // Ref parser skips peeled `^{}` annotated-tag entries
+  const parsedRefs = sourceStack.parseLsRemoteRefs([
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\trefs/heads/main',
+    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\trefs/heads/release/v2',
+    'cccccccccccccccccccccccccccccccccccccccc\trefs/tags/v1.0',
+    'dddddddddddddddddddddddddddddddddddddddd\trefs/tags/v1.0^{}',
+    'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\trefs/tags/v2.0',
+  ].join('\n'));
+  assert.deepEqual([...parsedRefs.heads.keys()], ['refs/heads/main', 'refs/heads/release/v2']);
+  assert.deepEqual([...parsedRefs.tags.keys()], ['refs/tags/v1.0', 'refs/tags/v2.0']);
+
+  // 2. Live end-to-end test against a real Git smart-HTTP server behind a simulated netentsec POST-size-limiting proxy
+  const gitExecPath = execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim();
+  const httpBackend = join(gitExecPath, process.platform === 'win32' ? 'git-http-backend.exe' : 'git-http-backend');
+  if (!existsSync(httpBackend)) return;
+
+  const tmp = mkdtempSync(join(tmpdir(), 'dsh-adt-proxy-e2e-'));
+  const srvRoot = join(tmp, 'srv');
+  const bareRepo = join(srvRoot, 'pytorch', 'pytorch.git');
+  const workSeed = join(tmp, 'seed');
+  mkdirSync(join(srvRoot, 'pytorch'), { recursive: true });
+  mkdirSync(workSeed, { recursive: true });
+
+  const runGit = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  runGit(srvRoot, ['init', '--bare', bareRepo]);
+  runGit(bareRepo, ['config', 'http.receivepack', 'false']);
+  runGit(bareRepo, ['config', 'http.uploadpack', 'true']);
+
+  runGit(workSeed, ['init', '-b', 'main']);
+  runGit(workSeed, ['config', 'user.email', 'test@example.com']);
+  runGit(workSeed, ['config', 'user.name', 'Test']);
+
+  // Create 20 commits on `main` + 60 annotated tags (distinct tag object OIDs, like PyTorch's 18,925 release/nightly tags) + `release/v2`
+  for (let i = 1; i <= 20; i++) {
+    writeFileSync(join(workSeed, 'seq.txt'), `commit-${i}\n`);
+    runGit(workSeed, ['add', 'seq.txt']);
+    runGit(workSeed, ['commit', '-m', `c${i}`]);
+    runGit(workSeed, ['tag', '-a', `v1.${i}`, '-m', `annotated release v1.${i}`]);
+    runGit(workSeed, ['tag', '-a', `nightly-2026-${String(i).padStart(2, '0')}-a`, '-m', `nightly a ${i}`]);
+    runGit(workSeed, ['tag', '-a', `nightly-2026-${String(i).padStart(2, '0')}-b`, '-m', `nightly b ${i}`]);
+    runGit(workSeed, ['tag', `lw-${i}`]);
+  }
+  runGit(workSeed, ['checkout', '-b', 'release/v2', 'HEAD~5']);
+  for (let j = 1; j <= 4; j++) {
+    writeFileSync(join(workSeed, 'rel.txt'), `rel-${j}\n`);
+    runGit(workSeed, ['add', 'rel.txt']);
+    runGit(workSeed, ['commit', '-m', `rel-${j}`]);
+    runGit(workSeed, ['tag', '-a', `v2.${j}-rc`, '-m', `rc ${j}`]);
+  }
+  runGit(workSeed, ['checkout', 'main']);
+  runGit(workSeed, ['remote', 'add', 'origin', bareRepo]);
+  runGit(workSeed, ['push', 'origin', '--all']);
+  runGit(workSeed, ['push', 'origin', '--tags']);
+  runGit(bareRepo, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
+
+  let maxPostBytes = 1000;
+  const postLog = [];
+  const proxyServer = http.createServer((req, res) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => {
+      const body = Buffer.concat(chunks);
+      const parsed = new URL(req.url, 'http://127.0.0.1');
+      if (req.method === 'POST' && parsed.pathname.endsWith('/git-upload-pack')) {
+        if (body.length > maxPostBytes) {
+          postLog.push({ size: body.length, status: 403 });
+          const html = '<html><head><title>HIS Proxy Notification</title></head><body>Restricted files to upload this website</body></html>';
+          res.writeHead(403, {
+            'Content-Type': 'text/html',
+            'Content-Length': String(Buffer.byteLength(html)),
+            Server: 'netentsec_page_push',
+            Connection: 'close',
+          });
+          res.end(html);
+          return;
+        }
+        postLog.push({ size: body.length, status: 200 });
+      }
+
+      const env = {
+        ...process.env,
+        GIT_PROJECT_ROOT: srvRoot,
+        GIT_HTTP_EXPORT_ALL: '1',
+        PATH_INFO: parsed.pathname,
+        QUERY_STRING: parsed.search.replace(/^\?/, ''),
+        REQUEST_METHOD: req.method,
+        CONTENT_TYPE: req.headers['content-type'] || '',
+        CONTENT_LENGTH: String(body.length),
+        HTTP_CONTENT_ENCODING: req.headers['content-encoding'] || '',
+        HTTP_GIT_PROTOCOL: req.headers['git-protocol'] || '',
+      };
+      const cgi = spawn(httpBackend, [], { env, stdio: ['pipe', 'pipe', 'pipe'] });
+      const outChunks = [];
+      cgi.stdout.on('data', (d) => outChunks.push(d));
+      cgi.on('close', () => {
+        const buf = Buffer.concat(outChunks);
+        const sepIdx = buf.indexOf('\r\n\r\n');
+        const sepLen = sepIdx >= 0 ? 4 : 2;
+        const headerEnd = sepIdx >= 0 ? sepIdx : buf.indexOf('\n\n');
+        const rawHdr = headerEnd >= 0 ? buf.slice(0, headerEnd).toString('utf8') : '';
+        const payload = headerEnd >= 0 ? buf.slice(headerEnd + sepLen) : buf;
+        let status = 200;
+        const headers = {};
+        for (const line of rawHdr.split(/\r?\n/)) {
+          const colon = line.indexOf(':');
+          if (colon <= 0) continue;
+          const k = line.slice(0, colon).trim();
+          const v = line.slice(colon + 1).trim();
+          if (k.toLowerCase() === 'status') status = parseInt(v, 10) || 200;
+          else headers[k] = v;
+        }
+        headers.Connection = 'close';
+        res.writeHead(status, headers);
+        res.end(payload);
+      });
+      cgi.stdin.end(body);
+    });
+  });
+
+  await new Promise((r) => proxyServer.listen(0, '127.0.0.1', r));
+  const { port } = proxyServer.address();
+  const repoUrl = `http://127.0.0.1:${port}/pytorch/pytorch.git`;
+  const remoteRefs = sourceStack.parseLsRemoteRefs(runGit(tmp, ['ls-remote', '--heads', '--tags', bareRepo]));
+  assert.equal(remoteRefs.heads.size, 2);
+  assert.equal(remoteRefs.tags.size, 84);
+
+  try {
+    // Scenario B: Shallow clone (`--depth=2`) behind POST-size-limiting proxy -> `--unshallow --no-tags` + adaptive halving batched tags
+    const targetShallow = join(tmp, 'stack-shallow');
+    const existingDest = join(targetShallow, 'repos', 'pytorch', 'pytorch');
+    mkdirSync(join(targetShallow, 'repos', 'pytorch'), { recursive: true });
+    // Create shallow clone via direct file:// first (simulating pre-existing shallow repo on disk), then point origin to proxy URL
+    runGit(tmp, ['clone', '--depth=2', '--no-tags', `file://${bareRepo}`, existingDest]);
+    runGit(existingDest, ['remote', 'set-url', 'origin', repoUrl]);
+    assert.equal(runGit(existingDest, ['rev-parse', '--is-shallow-repository']), 'true');
+
+    postLog.length = 0;
+    const mgr1 = sourceStack.createSourceStackSyncManager();
+    const run1 = mgr1.start({
+      targetDir: targetShallow,
+      concurrency: 1,
+      refBatchSize: 40, // intentionally too large for maxPostBytes=1200 so adaptive halving (40 -> 20 -> 10) must trigger!
+      retryDelayMs: 10,
+      manifestOverride: {
+        version: 1,
+        repos: [{ org: 'pytorch', repo: 'pytorch', slug: 'pytorch/pytorch', url: repoUrl }],
+      },
+      modelsManifestOverride: { version: 1, models: [] },
+    });
+    await run1.donePromise;
+    const st1 = mgr1.getState();
+    assert.equal(st1.status, 'completed', `Expected completed, got failures: ${JSON.stringify(st1.failures)} postLog=${JSON.stringify(postLog)}`);
+    assert.equal(st1.repaired, 1);
+    assert.equal(st1.failed, 0);
+    assert.ok(postLog.some((p) => p.status === 403), `Expected proxy to reject oversized POST at least once; postLog=${JSON.stringify(postLog)}`);
+    assert.equal(runGit(existingDest, ['rev-parse', '--is-shallow-repository']), 'false');
+    assert.equal(runGit(existingDest, ['config', 'remote.origin.fetch']), '+refs/heads/*:refs/remotes/origin/*');
+    runGit(existingDest, ['fsck', '--connectivity-only']);
+    const localRefs1 = sourceStack.parseShowRef(runGit(existingDest, ['show-ref']));
+    for (const [ref, oid] of remoteRefs.heads.entries()) {
+      const localRef = ref.replace(/^refs\/heads\//, 'refs/remotes/origin/');
+      assert.equal(localRefs1.get(localRef), oid, `Missing/mismatched branch ${localRef}`);
+    }
+    for (const [ref, oid] of remoteRefs.tags.entries()) {
+      assert.equal(localRefs1.get(ref), oid, `Missing/mismatched tag ${ref}`);
+    }
+
+    // Scenario C: Fresh `cloneFullAtomic` behind same POST-size-limiting proxy -> falls back to `--no-tags --single-branch` + batched refs/tags
+    const targetFresh = join(tmp, 'stack-fresh');
+    postLog.length = 0;
+    const mgr2 = sourceStack.createSourceStackSyncManager();
+    const run2 = mgr2.start({
+      targetDir: targetFresh,
+      concurrency: 1,
+      refBatchSize: 40,
+      retryDelayMs: 10,
+      manifestOverride: {
+        version: 1,
+        repos: [{ org: 'pytorch', repo: 'pytorch', slug: 'pytorch/pytorch', url: repoUrl }],
+      },
+      modelsManifestOverride: { version: 1, models: [] },
+    });
+    await run2.donePromise;
+    const st2 = mgr2.getState();
+    assert.equal(st2.status, 'completed', `Fresh clone failed: ${JSON.stringify(st2.failures)}`);
+    assert.equal(st2.cloned, 1);
+    assert.equal(st2.failed, 0);
+    assert.ok(postLog.some((p) => p.status === 403), 'Expected bulk git clone to hit 403 and fall back to batched clone');
+    const freshDest = join(targetFresh, 'repos', 'pytorch', 'pytorch');
+    assert.equal(runGit(freshDest, ['rev-parse', '--is-shallow-repository']), 'false');
+    assert.equal(runGit(freshDest, ['config', 'remote.origin.fetch']), '+refs/heads/*:refs/remotes/origin/*');
+    runGit(freshDest, ['fsck', '--connectivity-only']);
+    const localRefs2 = sourceStack.parseShowRef(runGit(freshDest, ['show-ref']));
+    for (const [ref, oid] of remoteRefs.heads.entries()) {
+      const localRef = ref.replace(/^refs\/heads\//, 'refs/remotes/origin/');
+      assert.equal(localRefs2.get(localRef), oid, `Fresh clone missing branch ${localRef}`);
+    }
+    for (const [ref, oid] of remoteRefs.tags.entries()) {
+      assert.equal(localRefs2.get(ref), oid, `Fresh clone missing tag ${ref}`);
+    }
+
+    // Scenario D: Proxy blocks even a 1-ref POST (`maxPostBytes = 10`) -> failure preserves `Server: netentsec_page_push` diagnostic!
+    maxPostBytes = 10;
+    const targetBlocked = join(tmp, 'stack-blocked');
+    const mgr3 = sourceStack.createSourceStackSyncManager();
+    const run3 = mgr3.start({
+      targetDir: targetBlocked,
+      concurrency: 1,
+      refBatchSize: 4,
+      retryDelayMs: 10,
+      manifestOverride: {
+        version: 1,
+        repos: [{ org: 'pytorch', repo: 'pytorch', slug: 'pytorch/pytorch', url: repoUrl }],
+      },
+      modelsManifestOverride: { version: 1, models: [] },
+    });
+    await run3.donePromise;
+    const st3 = mgr3.getState();
+    assert.equal(st3.status, 'failed');
+    assert.equal(st3.failures.length, 1);
+    assert.match(st3.failures[0].error, /proxy upload limit/i);
+    assert.match(st3.failures[0].error, /netentsec_page_push/);
+  } finally {
+    proxyServer.closeAllConnections?.();
+    await new Promise((r) => proxyServer.close(r));
+    try {
+      rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 150 });
+    } catch {
+      // ignore transient Windows Defender/Git handle lock in test teardown
+    }
+  }
 });

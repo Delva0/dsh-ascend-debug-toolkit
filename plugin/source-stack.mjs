@@ -88,6 +88,11 @@ export const Config = z
         .default(16)
         .volatile()
         .description('Maximum parallel Git clone/fetch workers during sync (1-64).'),
+      refBatchSize: z
+        .number()
+        .default(1000)
+        .volatile()
+        .description('Batch size (refs per git fetch --stdin call) when falling back to chunked ref/tag syncing behind restricted proxies (1-5000).'),
     })
   : undefined;
 
@@ -128,6 +133,15 @@ export function resolveSyncConcurrency(rawConfig, override) {
     ?? 16;
   const n = Math.floor(Number(raw));
   return Number.isFinite(n) ? Math.max(1, Math.min(64, n)) : 16;
+}
+
+export function resolveRefBatchSize(rawConfig, override) {
+  const raw = override
+    ?? readVolatileNumber(rawConfig?.refBatchSize, null)
+    ?? (process.env.ASCEND_SOURCE_STACK_REF_BATCH_SIZE ? Number(process.env.ASCEND_SOURCE_STACK_REF_BATCH_SIZE) : null)
+    ?? 1000;
+  const n = Math.floor(Number(raw));
+  return Number.isFinite(n) ? Math.max(1, Math.min(5000, n)) : 1000;
 }
 
 export function resolveSourceStackDir(rawConfig) {
@@ -363,10 +377,78 @@ function buildGitAuthEnv(repoUrl) {
   };
 }
 
-export function sanitizeGitError(stderr, exitCode) {
-  const raw = String(stderr || '')
+function redactGitSecrets(text) {
+  return String(text || '')
     .replace(/Authorization:\s*[^\r\n]+/gi, 'Authorization: <redacted>')
     .replace(/https?:\/\/[^@\s/]+@/gi, 'https://<redacted>@');
+}
+
+const KNOWN_GIT_HOST_SERVER_RE = /^(?:github\.com|gitcode\.com|huggingface\.co|cloudflare|nginx|openresty|tengine|envoy|awselb)(?:\/|$)/i;
+const PROXY_HTML_MARKER_RE = /netentsec|HIS Proxy Notification|Proxy Notification|Restricted files to upload|Upload (?:Less|Above) Than|Apply for Upload Permission/i;
+const PERMANENT_AUTH_OR_MISSING_RE = /Repository not found|Authentication failed|could not read Username|remote:\s*(?:Permission to|Write access to|Repository not found)|not a git repository|does not appear to be a git repository/i;
+
+/** Extract proxy / upload-block fingerprints (Server header, text/html, HTML title/notice) from git/curl stderr. */
+export function extractProxyDiagnostics(stderr) {
+  const raw = redactGitSecrets(stderr);
+  const statusMatches = [...raw.matchAll(/HTTP\/[0-9.]+\s+(403|413)\b/gi)];
+  const lastStatus = statusMatches.length > 0 ? statusMatches[statusMatches.length - 1] : null;
+  const blockSlice = lastStatus && typeof lastStatus.index === 'number' ? raw.slice(lastStatus.index) : raw;
+
+  const httpMatch = blockSlice.match(/HTTP\/[0-9.]+\s+(403|413)\b/i)
+    || raw.match(/RPC failed;\s*HTTP\s+(403|413)\b/i)
+    || raw.match(/URL returned error:\s*(403|413)\b/i)
+    || raw.match(/\bHTTP(?:\s+code)?\s+(403|413)\b/i);
+  const httpCode = httpMatch ? httpMatch[1] : null;
+
+  const serverMatches = [...blockSlice.matchAll(/(?:<= Recv header:\s*|^\s*|<\s*)Server:\s*([^\r\n]+)/gim)];
+  const rawServer = serverMatches.length > 0 ? serverMatches[serverMatches.length - 1][1].trim() : '';
+  const isHtml = /Content-Type:\s*text\/html/i.test(blockSlice);
+  const server = rawServer && (!KNOWN_GIT_HOST_SERVER_RE.test(rawServer) || isHtml) ? rawServer.slice(0, 64) : '';
+
+  const titleMatch = blockSlice.match(/<title[^>]*>\s*([^<\r\n]{2,80}?)\s*<\/title>/i);
+  const htmlTitle = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : '';
+  const markerMatch = blockSlice.match(PROXY_HTML_MARKER_RE);
+  const marker = markerMatch ? markerMatch[0].trim() : '';
+  const notice = htmlTitle || (marker && !server.toLowerCase().includes(marker.toLowerCase()) ? marker : '');
+  const isRpcUpload403 = /RPC failed;\s*HTTP\s+(?:403|413)\b/i.test(raw)
+    || (/HTTP\s+(?:403|413)\b/i.test(raw) && /\bcurl 22\b/i.test(raw) && /RPC failed|git-upload-pack/i.test(raw));
+  const isEntityTooLarge = httpCode === '413' || /Request Entity Too Large|Payload Too Large/i.test(raw);
+  const hasProxySignature = Boolean(
+    server
+    || notice
+    || (isHtml && (httpCode === '403' || httpCode === '413'))
+    || PROXY_HTML_MARKER_RE.test(raw),
+  );
+
+  return {
+    isProxyBlock: !PERMANENT_AUTH_OR_MISSING_RE.test(raw) && (isRpcUpload403 || isEntityTooLarge || hasProxySignature),
+    httpCode,
+    server,
+    isHtml,
+    notice,
+    hasProxySignature,
+  };
+}
+
+/** Detect corporate proxy POST upload limits (e.g. HTML 403 / 413 on git-upload-pack) vs real Git auth errors. */
+export function isProxyBlockError(stderr) {
+  return extractProxyDiagnostics(stderr).isProxyBlock;
+}
+
+export function sanitizeGitError(stderr, exitCode) {
+  const raw = redactGitSecrets(stderr);
+  const proxy = extractProxyDiagnostics(raw);
+  if (proxy.isProxyBlock) {
+    const details = [];
+    if (proxy.httpCode) details.push(`HTTP ${proxy.httpCode}`);
+    if (proxy.server) details.push(`Server: ${proxy.server}`);
+    if (proxy.notice) details.push(proxy.notice);
+    else if (proxy.isHtml) details.push('Content-Type: text/html');
+    if (details.length > 0) {
+      return `proxy upload limit (${details.join(', ')})`;
+    }
+    return 'proxy upload limit (RPC failed, HTTP 403/413)';
+  }
   const tags = [];
   const curlMatch = raw.match(/\bcurl (\d+)\b/);
   if (curlMatch) tags.push(`curl ${curlMatch[1]}`);
@@ -390,12 +472,14 @@ export function sanitizeGitError(stderr, exitCode) {
 
 function isPermanentGitError(stderr) {
   const text = String(stderr || '');
+  if (isProxyBlockError(text)) return false;
   return /Repository not found|Authentication failed|could not read Username|URL returned error:\s*(401|403|404)\b|not a git repository|does not appear to be a git repository/i.test(text);
 }
 
 export function isTransientNetworkFailure(stderr, exitCode = 1) {
   const text = String(stderr || '');
   if (isPermanentGitError(text)) return false;
+  if (isProxyBlockError(text)) return true;
   if (
     /\bcurl (18|22|28|35|52|55|56)\b|URL returned error:\s*(429|5\d\d)\b|early EOF|unexpected disconnect|remote end hung up|TLS|GnuTLS|OpenSSL|RPC failed|timed out|Connection reset|Connection refused|Could not resolve host|unable to access|index-pack failed|fetch-pack|Recv failure|Send failure|Empty reply|Too Many Requests|rate limit/i.test(
       text,
@@ -404,6 +488,39 @@ export function isTransientNetworkFailure(stderr, exitCode = 1) {
     return true;
   }
   return exitCode === 128 && /https?:\/\//i.test(text);
+}
+
+/** Parse `git ls-remote --heads --tags` output into `{ heads, tags }` Maps, skipping peeled `^{}` entries. */
+export function parseLsRemoteRefs(stdout) {
+  const heads = new Map();
+  const tags = new Map();
+  for (const rawLine of String(stdout || '').split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const sep = line.search(/\s+/);
+    if (sep <= 0) continue;
+    const oid = line.slice(0, sep).trim();
+    const ref = line.slice(sep).trim();
+    if (!oid || !ref || ref.endsWith('^{}')) continue;
+    if (ref.startsWith('refs/heads/')) heads.set(ref, oid);
+    else if (ref.startsWith('refs/tags/')) tags.set(ref, oid);
+  }
+  return { heads, tags };
+}
+
+/** Parse `git show-ref` output into `Map<refName, oid>`. */
+export function parseShowRef(stdout) {
+  const refs = new Map();
+  for (const rawLine of String(stdout || '').split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const sep = line.search(/\s+/);
+    if (sep <= 0) continue;
+    const oid = line.slice(0, sep).trim();
+    const ref = line.slice(sep).trim();
+    if (oid && ref) refs.set(ref, oid);
+  }
+  return refs;
 }
 
 function sleepAbortable(ms, signal) {
@@ -591,7 +708,18 @@ const SSL_CERT_ERR_RE = /SSL certificate problem|unable to get local issuer cert
 function runIsolatedGit(
   cwd,
   args,
-  { signal, timeoutMs = 1_800_000, authEnv = {}, skipLfsSmudge = false, forceHttp11 = false, useSchannel = false, onProgress = null } = {},
+  {
+    signal,
+    timeoutMs = 1_800_000,
+    authEnv = {},
+    skipLfsSmudge = false,
+    forceHttp11 = false,
+    useSchannel = false,
+    curlVerbose = false,
+    stdinText = null,
+    maxStdoutBytes = 4096,
+    onProgress = null,
+  } = {},
 ) {
   return new Promise((resolveRun) => {
     if (signal?.aborted) {
@@ -609,6 +737,7 @@ function runIsolatedGit(
       GIT_TERMINAL_PROMPT: '0',
       GIT_NO_LAZY_FETCH: '1',
       ...(skipLfsSmudge ? { GIT_LFS_SKIP_SMUDGE: '1' } : {}),
+      ...(curlVerbose ? { GIT_CURL_VERBOSE: '1' } : {}),
       ...authEnv,
     });
 
@@ -642,9 +771,10 @@ function runIsolatedGit(
       ...args,
     ];
 
+    const hasStdin = stdinText !== null && stdinText !== undefined;
     const child = spawn('git', fullArgs, {
       env: cleanEnv,
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: [hasStdin ? 'pipe' : 'ignore', 'pipe', 'pipe'],
       detached: !IS_WIN,
       windowsHide: true,
     });
@@ -653,6 +783,7 @@ function runIsolatedGit(
     let stderrCarry = '';
     let settled = false;
     let forceTimer = null;
+    const maxStderrBytes = curlVerbose ? 32768 : 8192;
 
     const consumeStderrText = (text) => {
       if (!text) return;
@@ -661,8 +792,9 @@ function runIsolatedGit(
         onProgress(parsed.latestProgress);
       }
       if (parsed.errorText) {
-        stderr = `${stderr}${stderr ? '\n' : ''}${parsed.errorText}`;
-        if (stderr.length > 8192) stderr = stderr.slice(-8192);
+        const safeErr = redactGitSecrets(parsed.errorText);
+        stderr = `${stderr}${stderr ? '\n' : ''}${safeErr}`;
+        if (stderr.length > maxStderrBytes) stderr = stderr.slice(-maxStderrBytes);
       }
     };
 
@@ -685,7 +817,10 @@ function runIsolatedGit(
     };
 
     child.stdout.on('data', (d) => {
-      if (stdout.length < 4096) stdout += d.toString('utf8');
+      if (stdout.length < maxStdoutBytes) {
+        stdout += d.toString('utf8');
+        if (stdout.length > maxStdoutBytes) stdout = stdout.slice(0, maxStdoutBytes);
+      }
     });
     child.stderr.on('data', (d) => {
       const combined = stderrCarry + d.toString('utf8');
@@ -698,6 +833,11 @@ function runIsolatedGit(
       stderrCarry = combined.slice(lastBreak + 1);
       consumeStderrText(complete);
     });
+
+    if (hasStdin && child.stdin) {
+      child.stdin.on('error', () => {});
+      child.stdin.end(String(stdinText), 'utf8');
+    }
 
     const terminate = (isTimeout = false) => {
       killProcessTree(child);
@@ -1154,17 +1294,390 @@ export function createSourceStackSyncManager() {
     return { ok: false, status: state.status };
   }
 
+  function urlHostKey(rawUrl) {
+    try {
+      return new URL(rawUrl).hostname.toLowerCase() || 'local';
+    } catch {
+      return 'local';
+    }
+  }
+
+  async function enrichProxyError(cwd, args, failedRes, signal, { authEnv = {}, skipLfsSmudge = false, forceHttp11 = false, stdinText = null } = {}) {
+    if (!isProxyBlockError(failedRes?.stderr)) return failedRes?.stderr || '';
+    if (extractProxyDiagnostics(failedRes.stderr).hasProxySignature) return failedRes.stderr;
+    if (signal?.aborted) return failedRes.stderr;
+    const diag = await runIsolatedGit(cwd, args, {
+      signal,
+      timeoutMs: 30_000,
+      authEnv,
+      skipLfsSmudge,
+      forceHttp11,
+      curlVerbose: true,
+      stdinText,
+      onProgress: null,
+    });
+    if (diag && !diag.cancelled && diag.stderr && extractProxyDiagnostics(diag.stderr).hasProxySignature) {
+      return `${failedRes.stderr}\n${diag.stderr}`;
+    }
+    return failedRes.stderr;
+  }
+
+  async function resolveCurrentOrDefaultBranch(dest, signal, { authEnv = {}, skipLfsSmudge = false } = {}) {
+    const sym = await runIsolatedGit(dest, ['symbolic-ref', '--short', 'HEAD'], {
+      signal,
+      timeoutMs: 15_000,
+      skipLfsSmudge,
+    });
+    if (sym.code === 0 && sym.stdout) {
+      const b = sym.stdout.trim();
+      if (b) return b;
+    }
+    const lsSym = await runIsolatedGit(dest, ['ls-remote', '--symref', 'origin', 'HEAD'], {
+      signal,
+      timeoutMs: 30_000,
+      authEnv,
+      skipLfsSmudge,
+    });
+    if (lsSym.code === 0 && lsSym.stdout) {
+      const m = lsSym.stdout.match(/ref:\s+refs\/heads\/([^\s\t]+)\s+HEAD/);
+      if (m) return m[1];
+    }
+    return '';
+  }
+
+  async function syncMissingRefsInBatches(
+    dest,
+    signal,
+    {
+      authEnv = {},
+      skipLfsSmudge = false,
+      maxAttempts = 3,
+      forceHttp11 = false,
+      retryDelayMs = 2000,
+      initialBatchSize = 1000,
+      onBatchSizeAdjusted = null,
+      onProgress = null,
+    } = {},
+  ) {
+    if (signal?.aborted) return { cancelled: true };
+    onProgress?.('listing remote refs…');
+    const lsRes = await runGitWithRetry(dest, ['ls-remote', '--heads', '--tags', 'origin'], signal, {
+      authEnv,
+      skipLfsSmudge,
+      maxAttempts,
+      forceHttp11,
+      retryDelayMs,
+      timeoutMs: 120_000,
+      maxStdoutBytes: 32 * 1024 * 1024,
+      onProgress,
+    });
+    if (signal?.aborted || lsRes.cancelled) return { cancelled: true };
+    if (lsRes.code !== 0) {
+      return {
+        ok: false,
+        error: `ls-remote failed: ${sanitizeGitError(lsRes.stderr, lsRes.code)}`,
+        retryable: isTransientNetworkFailure(lsRes.stderr, lsRes.code),
+      };
+    }
+
+    const { heads: remoteHeads, tags: remoteTags } = parseLsRemoteRefs(lsRes.stdout);
+    const showRes = await runIsolatedGit(dest, ['show-ref'], {
+      signal,
+      timeoutMs: 60_000,
+      skipLfsSmudge,
+      maxStdoutBytes: 32 * 1024 * 1024,
+    });
+    if (signal?.aborted || showRes.cancelled) return { cancelled: true };
+    const localRefs = showRes.code === 0 ? parseShowRef(showRes.stdout) : new Map();
+
+    const missingHeads = [];
+    for (const [ref, oid] of remoteHeads.entries()) {
+      const localRef = ref.replace(/^refs\/heads\//, 'refs/remotes/origin/');
+      if (localRefs.get(localRef) !== oid) {
+        missingHeads.push(`+${ref}:${localRef}`);
+      }
+    }
+    const missingTags = [];
+    for (const [ref, oid] of remoteTags.entries()) {
+      if (localRefs.get(ref) !== oid) {
+        missingTags.push(`+${ref}:${ref}`);
+      }
+    }
+
+    let curBatchSize = Math.max(1, Math.min(5000, Math.floor(Number(initialBatchSize) || 1000)));
+    const fetchGroups = [
+      { label: 'branches', specs: missingHeads },
+      { label: 'tags', specs: missingTags },
+    ];
+
+    for (const group of fetchGroups) {
+      let offset = 0;
+      while (offset < group.specs.length) {
+        if (signal?.aborted) return { cancelled: true };
+        const chunk = group.specs.slice(offset, offset + curBatchSize);
+        const stdinText = `${chunk.join('\n')}\n`;
+        const batchArgs = ['fetch', '--progress', '--no-tags', '--no-recurse-submodules', '--stdin', 'origin'];
+        onProgress?.(`fetching ${group.label} ${offset}/${group.specs.length} (batch ${curBatchSize})…`);
+
+        const batchRes = await runGitWithRetry(dest, batchArgs, signal, {
+          authEnv,
+          skipLfsSmudge,
+          maxAttempts,
+          forceHttp11,
+          retryDelayMs,
+          timeoutMs: 1_800_000,
+          stdinText,
+          onProgress,
+        });
+        if (signal?.aborted || batchRes.cancelled) return { cancelled: true };
+        if (batchRes.code === 0) {
+          offset += chunk.length;
+          continue;
+        }
+        const effectiveSize = Math.min(curBatchSize, chunk.length);
+        if (isProxyBlockError(batchRes.stderr) && effectiveSize > 1) {
+          const nextSize = Math.max(1, Math.floor(effectiveSize / 2));
+          if (nextSize < effectiveSize) {
+            curBatchSize = nextSize;
+            onBatchSizeAdjusted?.(curBatchSize);
+            onProgress?.(`proxy blocked ${group.label} batch; retrying with batch ${curBatchSize}…`);
+            continue;
+          }
+        }
+        const diagStderr = await enrichProxyError(dest, batchArgs, batchRes, signal, {
+          authEnv,
+          skipLfsSmudge,
+          forceHttp11: true,
+          stdinText,
+        });
+        return {
+          ok: false,
+          error: sanitizeGitError(diagStderr, batchRes.code),
+          retryable: !isProxyBlockError(diagStderr) && isTransientNetworkFailure(diagStderr, batchRes.code),
+        };
+      }
+    }
+
+    // Converge & prune via normal fetch now that all remote refs/tags already match local OIDs.
+    const finalArgs = ['fetch', '--progress', '--all', '--tags', '--force', '--prune', '--no-recurse-submodules'];
+    const finalRes = await runGitWithRetry(dest, finalArgs, signal, {
+      authEnv,
+      skipLfsSmudge,
+      maxAttempts,
+      forceHttp11,
+      retryDelayMs,
+      onProgress,
+    });
+    if (signal?.aborted || finalRes.cancelled) return { cancelled: true };
+    if (finalRes.code === 0) return { ok: true };
+
+    if (isProxyBlockError(finalRes.stderr)) {
+      // If even convergence fetch hits a strict proxy cap, verify full ref/tag parity locally and prune stale origin branches.
+      const verifyShow = await runIsolatedGit(dest, ['show-ref'], {
+        signal,
+        timeoutMs: 60_000,
+        skipLfsSmudge,
+        maxStdoutBytes: 32 * 1024 * 1024,
+      });
+      if (signal?.aborted || verifyShow.cancelled) return { cancelled: true };
+      if (verifyShow.code === 0) {
+        const afterRefs = parseShowRef(verifyShow.stdout);
+        let allMatched = true;
+        for (const [ref, oid] of remoteHeads.entries()) {
+          const localRef = ref.replace(/^refs\/heads\//, 'refs/remotes/origin/');
+          if (afterRefs.get(localRef) !== oid) {
+            allMatched = false;
+            break;
+          }
+        }
+        if (allMatched) {
+          for (const [ref, oid] of remoteTags.entries()) {
+            if (afterRefs.get(ref) !== oid) {
+              allMatched = false;
+              break;
+            }
+          }
+        }
+        if (allMatched) {
+          for (const localRef of afterRefs.keys()) {
+            if (localRef.startsWith('refs/remotes/origin/') && localRef !== 'refs/remotes/origin/HEAD') {
+              const remoteHead = localRef.replace(/^refs\/remotes\/origin\//, 'refs/heads/');
+              if (!remoteHeads.has(remoteHead)) {
+                await runIsolatedGit(dest, ['update-ref', '-d', localRef], {
+                  signal,
+                  timeoutMs: 15_000,
+                  skipLfsSmudge,
+                });
+              }
+            }
+          }
+          return { ok: true };
+        }
+      }
+    }
+
+    const diagStderr = await enrichProxyError(dest, finalArgs, finalRes, signal, {
+      authEnv,
+      skipLfsSmudge,
+      forceHttp11: true,
+    });
+    return {
+      ok: false,
+      error: sanitizeGitError(diagStderr, finalRes.code),
+      retryable: !isProxyBlockError(diagStderr) && isTransientNetworkFailure(diagStderr, finalRes.code),
+    };
+  }
+
+  async function finalizeClonedTmpDest(tmpDest, dest, item, signal, { isModel = false } = {}) {
+    const verifyHead = await runIsolatedGit(tmpDest, ['rev-parse', '--verify', 'HEAD^{commit}'], {
+      signal,
+      timeoutMs: 30_000,
+      skipLfsSmudge: isModel,
+    });
+    if (signal?.aborted || verifyHead.cancelled) {
+      await rmDirWithWinRetry(tmpDest);
+      return { cancelled: true };
+    }
+    if (verifyHead.code === 0 && !isRepoShallowOrPromisor(tmpDest)) {
+      if (isModel) {
+        await hydrateModelMetadataLfs(tmpDest, item.url, { signal });
+        if (signal?.aborted) {
+          await rmDirWithWinRetry(tmpDest);
+          return { cancelled: true };
+        }
+        try {
+          writeFileSync(join(tmpDest, '.git', '.adt-lfs-hydrated'), `${verifyHead.stdout.trim()}\n`, 'utf8');
+        } catch {
+          // non-fatal marker
+        }
+      }
+      await renameWithWinRetry(tmpDest, dest);
+      return { ok: true };
+    }
+    await rmDirWithWinRetry(tmpDest);
+    return { ok: false, error: 'invalid_head or shallow clone rejected', retryable: false };
+  }
+
+  async function cloneFullBatchedAtomic(
+    rootDir,
+    tmpDest,
+    dest,
+    item,
+    signal,
+    {
+      authEnv = {},
+      isModel = false,
+      maxAttempts = 3,
+      forceHttp11 = false,
+      retryDelayMs = 2000,
+      refBatchSize = 1000,
+      onBatchSizeAdjusted = null,
+      onProgress = null,
+    } = {},
+  ) {
+    await rmDirWithWinRetry(tmpDest);
+    onProgress?.('cloning default branch (--no-tags)…');
+    const baseArgs = ['clone', '--progress', '--no-tags', '--no-recurse-submodules', '--single-branch', item.url, tmpDest];
+    const baseRes = await runGitWithRetry(rootDir, baseArgs, signal, {
+      authEnv,
+      skipLfsSmudge: isModel,
+      maxAttempts,
+      forceHttp11,
+      retryDelayMs,
+      timeoutMs: 7_200_000,
+      onProgress,
+    });
+    if (signal?.aborted || baseRes.cancelled) {
+      await rmDirWithWinRetry(tmpDest);
+      return { cancelled: true };
+    }
+    if (baseRes.code !== 0) {
+      await rmDirWithWinRetry(tmpDest);
+      const diagStderr = await enrichProxyError(rootDir, baseArgs, baseRes, signal, {
+        authEnv,
+        skipLfsSmudge: isModel,
+        forceHttp11: true,
+      });
+      await rmDirWithWinRetry(tmpDest);
+      return {
+        ok: false,
+        error: sanitizeGitError(diagStderr, baseRes.code),
+        retryable: !isProxyBlockError(diagStderr) && isTransientNetworkFailure(diagStderr, baseRes.code),
+      };
+    }
+
+    // Restore full multi-branch tracking so end state matches an ordinary `git clone`.
+    const cfgRes = await runIsolatedGit(
+      tmpDest,
+      ['config', 'remote.origin.fetch', '+refs/heads/*:refs/remotes/origin/*'],
+      { signal, timeoutMs: 15_000, skipLfsSmudge: isModel },
+    );
+    if (signal?.aborted || cfgRes.cancelled) {
+      await rmDirWithWinRetry(tmpDest);
+      return { cancelled: true };
+    }
+
+    const batchRes = await syncMissingRefsInBatches(tmpDest, signal, {
+      authEnv,
+      skipLfsSmudge: isModel,
+      maxAttempts,
+      forceHttp11,
+      retryDelayMs,
+      initialBatchSize: refBatchSize,
+      onBatchSizeAdjusted,
+      onProgress,
+    });
+    if (signal?.aborted || batchRes.cancelled) {
+      await rmDirWithWinRetry(tmpDest);
+      return { cancelled: true };
+    }
+    if (!batchRes.ok) {
+      await rmDirWithWinRetry(tmpDest);
+      return batchRes;
+    }
+
+    return finalizeClonedTmpDest(tmpDest, dest, item, signal, { isModel });
+  }
+
   async function cloneFullAtomic(
     rootDir,
     parentDir,
     dest,
     item,
     signal,
-    { isModel = false, maxAttempts = 3, forceHttp11 = false, retryDelayMs = 2000, onProgress = null } = {},
+    {
+      isModel = false,
+      maxAttempts = 3,
+      forceHttp11 = false,
+      retryDelayMs = 2000,
+      refBatchSize = 1000,
+      hostProxyHints = null,
+      onProgress = null,
+    } = {},
   ) {
     const authEnv = buildGitAuthEnv(item.url);
     const tmpName = `.tmp-${item.repo}-${process.pid}-${Math.random().toString(36).slice(2, 8)}`;
     const tmpDest = join(parentDir, tmpName);
+    const hostKey = urlHostKey(item.url);
+    const hostHint = hostProxyHints?.get(hostKey);
+    const noteBatchSize = (nextSize) => {
+      if (!hostProxyHints) return;
+      const cur = hostProxyHints.get(hostKey) || { constrained: true, batchSize: refBatchSize };
+      hostProxyHints.set(hostKey, { constrained: true, batchSize: Math.min(cur.batchSize, nextSize) });
+    };
+
+    if (hostHint?.constrained) {
+      return cloneFullBatchedAtomic(rootDir, tmpDest, dest, item, signal, {
+        authEnv,
+        isModel,
+        maxAttempts,
+        forceHttp11,
+        retryDelayMs,
+        refBatchSize: hostHint.batchSize || refBatchSize,
+        onBatchSizeAdjusted: noteBatchSize,
+        onProgress,
+      });
+    }
 
     let lastErr = 'clone failed after retry';
     let lastRetryable = false;
@@ -1194,35 +1707,23 @@ export function createSourceStackSyncManager() {
         return { cancelled: true };
       }
       if (res.code === 0) {
-        const verifyHead = await runIsolatedGit(tmpDest, ['rev-parse', '--verify', 'HEAD^{commit}'], {
-          signal,
-          timeoutMs: 30_000,
-          skipLfsSmudge: isModel,
-        });
-        if (signal?.aborted || verifyHead.cancelled) {
-          await rmDirWithWinRetry(tmpDest);
-          return { cancelled: true };
-        }
-        if (verifyHead.code === 0 && !isRepoShallowOrPromisor(tmpDest)) {
-          if (isModel) {
-            await hydrateModelMetadataLfs(tmpDest, item.url, { signal });
-            if (signal?.aborted) {
-              await rmDirWithWinRetry(tmpDest);
-              return { cancelled: true };
-            }
-            try {
-              writeFileSync(join(tmpDest, '.git', '.adt-lfs-hydrated'), `${verifyHead.stdout.trim()}\n`, 'utf8');
-            } catch {
-              // non-fatal marker
-            }
-          }
-          await renameWithWinRetry(tmpDest, dest);
-          return { ok: true };
-        }
-        await rmDirWithWinRetry(tmpDest);
-        return { ok: false, error: 'invalid_head or shallow clone rejected', retryable: false };
+        return finalizeClonedTmpDest(tmpDest, dest, item, signal, { isModel });
       }
       await rmDirWithWinRetry(tmpDest);
+      if (isProxyBlockError(res.stderr)) {
+        hostProxyHints?.set(hostKey, { constrained: true, batchSize: refBatchSize });
+        onProgress?.('proxy blocked bulk clone; switching to batched ref sync…');
+        return cloneFullBatchedAtomic(rootDir, tmpDest, dest, item, signal, {
+          authEnv,
+          isModel,
+          maxAttempts,
+          forceHttp11,
+          retryDelayMs,
+          refBatchSize,
+          onBatchSizeAdjusted: noteBatchSize,
+          onProgress,
+        });
+      }
       lastErr = sanitizeGitError(res.stderr, res.code);
       const certFallback = IS_WIN && !useSchannel && SSL_CERT_ERR_RE.test(res.stderr || '');
       if (certFallback) useSchannel = true;
@@ -1238,7 +1739,17 @@ export function createSourceStackSyncManager() {
     dest,
     args,
     signal,
-    { authEnv = {}, skipLfsSmudge = false, maxAttempts = 3, forceHttp11 = false, retryDelayMs = 2000, timeoutMs = 1_800_000, onProgress = null } = {},
+    {
+      authEnv = {},
+      skipLfsSmudge = false,
+      maxAttempts = 3,
+      forceHttp11 = false,
+      retryDelayMs = 2000,
+      timeoutMs = 1_800_000,
+      stdinText = null,
+      maxStdoutBytes = 4096,
+      onProgress = null,
+    } = {},
   ) {
     let last = { code: -1, stdout: '', stderr: '', cancelled: false };
     let useSchannel = false;
@@ -1256,6 +1767,8 @@ export function createSourceStackSyncManager() {
         skipLfsSmudge,
         forceHttp11: forceHttp11 || attempt > 0,
         useSchannel,
+        stdinText,
+        maxStdoutBytes,
         onProgress,
       });
       if (signal?.aborted || last.cancelled) return { ...last, cancelled: true };
@@ -1265,6 +1778,8 @@ export function createSourceStackSyncManager() {
         useSchannel = true;
         continue;
       }
+      // Proxy upload limits require switching to smaller batches immediately rather than repeating the same oversized POST.
+      if (isProxyBlockError(last.stderr)) return last;
       if (!isTransientNetworkFailure(last.stderr, last.code)) return last;
     }
     return last;
@@ -1274,14 +1789,31 @@ export function createSourceStackSyncManager() {
     dest,
     item,
     signal,
-    { isModel = false, maxAttempts = 3, forceHttp11 = false, retryDelayMs = 2000, onProgress = null } = {},
+    {
+      isModel = false,
+      maxAttempts = 3,
+      forceHttp11 = false,
+      retryDelayMs = 2000,
+      refBatchSize = 1000,
+      hostProxyHints = null,
+      onProgress = null,
+    } = {},
   ) {
     if (signal?.aborted) return { cancelled: true };
     const authEnv = buildGitAuthEnv(item.url);
+    const hostKey = urlHostKey(item.url);
     const wasShallow = isRepoShallowOrPromisor(dest);
+    const hasShallowFile = existsSync(join(dest, '.git', 'shallow'));
+    const noteBatchSize = (nextSize) => {
+      if (!hostProxyHints) return;
+      const cur = hostProxyHints.get(hostKey) || { constrained: true, batchSize: refBatchSize };
+      hostProxyHints.set(hostKey, { constrained: true, batchSize: Math.min(cur.batchSize, nextSize) });
+    };
 
-    if (wasShallow) {
-      const unshallow = await runGitWithRetry(dest, ['fetch', '--progress', '--unshallow'], signal, {
+    if (hasShallowFile) {
+      // Always pass `--no-tags` during `--unshallow` so tag auto-follow cannot bloat the POST upload-pack body.
+      let unshallowArgs = ['fetch', '--progress', '--unshallow', '--no-tags', '--no-recurse-submodules'];
+      let unshallow = await runGitWithRetry(dest, unshallowArgs, signal, {
         authEnv,
         skipLfsSmudge: isModel,
         maxAttempts,
@@ -1291,28 +1823,101 @@ export function createSourceStackSyncManager() {
         onProgress,
       });
       if (signal?.aborted || unshallow.cancelled) return { cancelled: true };
+
+      if (unshallow.code !== 0 && isProxyBlockError(unshallow.stderr)) {
+        hostProxyHints?.set(hostKey, { constrained: true, batchSize: refBatchSize });
+        const branch = await resolveCurrentOrDefaultBranch(dest, signal, { authEnv, skipLfsSmudge: isModel });
+        if (signal?.aborted) return { cancelled: true };
+        if (branch) {
+          onProgress?.(`proxy blocked unshallow; retrying single branch ${branch} (--no-tags)…`);
+          unshallowArgs = [
+            'fetch', '--progress', '--unshallow', '--no-tags', '--no-recurse-submodules',
+            'origin', `+refs/heads/${branch}:refs/remotes/origin/${branch}`,
+          ];
+          unshallow = await runGitWithRetry(dest, unshallowArgs, signal, {
+            authEnv,
+            skipLfsSmudge: isModel,
+            maxAttempts,
+            forceHttp11,
+            retryDelayMs,
+            timeoutMs: 7_200_000,
+            onProgress,
+          });
+          if (signal?.aborted || unshallow.cancelled) return { cancelled: true };
+        }
+      }
+
       if (unshallow.code !== 0) {
+        const diagStderr = await enrichProxyError(dest, unshallowArgs, unshallow, signal, {
+          authEnv,
+          skipLfsSmudge: isModel,
+          forceHttp11: true,
+        });
         return {
           ok: false,
-          error: `unshallow failed: ${sanitizeGitError(unshallow.stderr, unshallow.code)}`,
-          retryable: isTransientNetworkFailure(unshallow.stderr, unshallow.code),
+          error: `unshallow failed: ${sanitizeGitError(diagStderr, unshallow.code)}`,
+          retryable: !isProxyBlockError(diagStderr) && isTransientNetworkFailure(diagStderr, unshallow.code),
         };
       }
+
+      // Legacy `--depth` clones default to single-branch tracking; restore full branch tracking now that history is complete.
+      await runIsolatedGit(dest, ['config', 'remote.origin.fetch', '+refs/heads/*:refs/remotes/origin/*'], {
+        signal,
+        timeoutMs: 15_000,
+        skipLfsSmudge: isModel,
+      });
+      if (signal?.aborted) return { cancelled: true };
     }
 
-    const fetchRes = await runGitWithRetry(
-      dest,
-      ['fetch', '--progress', '--all', '--tags', '--force', '--prune', '--no-recurse-submodules'],
-      signal,
-      { authEnv, skipLfsSmudge: isModel, maxAttempts, forceHttp11, retryDelayMs, onProgress },
-    );
-    if (signal?.aborted || fetchRes.cancelled) return { cancelled: true };
-    if (fetchRes.code !== 0) {
-      return {
-        ok: false,
-        error: sanitizeGitError(fetchRes.stderr, fetchRes.code),
-        retryable: isTransientNetworkFailure(fetchRes.stderr, fetchRes.code),
-      };
+    const hostHint = hostProxyHints?.get(hostKey);
+    if (hostHint?.constrained) {
+      const batchRes = await syncMissingRefsInBatches(dest, signal, {
+        authEnv,
+        skipLfsSmudge: isModel,
+        maxAttempts,
+        forceHttp11,
+        retryDelayMs,
+        initialBatchSize: hostHint.batchSize || refBatchSize,
+        onBatchSizeAdjusted: noteBatchSize,
+        onProgress,
+      });
+      if (signal?.aborted || batchRes.cancelled) return { cancelled: true };
+      if (!batchRes.ok) return batchRes;
+    } else {
+      const fetchArgs = ['fetch', '--progress', '--all', '--tags', '--force', '--prune', '--no-recurse-submodules'];
+      const fetchRes = await runGitWithRetry(dest, fetchArgs, signal, {
+        authEnv,
+        skipLfsSmudge: isModel,
+        maxAttempts,
+        forceHttp11,
+        retryDelayMs,
+        onProgress,
+      });
+      if (signal?.aborted || fetchRes.cancelled) return { cancelled: true };
+      if (fetchRes.code !== 0) {
+        if (isProxyBlockError(fetchRes.stderr)) {
+          hostProxyHints?.set(hostKey, { constrained: true, batchSize: refBatchSize });
+          onProgress?.('proxy blocked bulk fetch; switching to batched ref/tag sync…');
+          const batchRes = await syncMissingRefsInBatches(dest, signal, {
+            authEnv,
+            skipLfsSmudge: isModel,
+            maxAttempts,
+            forceHttp11,
+            retryDelayMs,
+            initialBatchSize: refBatchSize,
+            onBatchSizeAdjusted: noteBatchSize,
+            onProgress,
+          });
+          if (signal?.aborted || batchRes.cancelled) return { cancelled: true };
+          if (!batchRes.ok) return batchRes;
+        } else {
+          return {
+            ok: false,
+            error: sanitizeGitError(fetchRes.stderr, fetchRes.code),
+            retryable: isTransientNetworkFailure(fetchRes.stderr, fetchRes.code),
+          };
+        }
+      }
     }
 
     // Fast-path: resolve HEAD and @{u} in one single git invocation; skip status+merge when already up-to-date.
@@ -1474,7 +2079,9 @@ export function createSourceStackSyncManager() {
 
     const baseConcurrency = resolveSyncConcurrency(null, options.concurrency);
     const concurrency = mode === 'failed' ? Math.min(baseConcurrency, 4) : baseConcurrency;
+    const refBatchSize = resolveRefBatchSize(null, options.refBatchSize);
     const retryDelayMs = Number.isFinite(Number(options.retryDelayMs)) ? Math.max(0, Number(options.retryDelayMs)) : 2000;
+    const hostProxyHints = new Map();
 
     try {
       mkdirSync(targetDir, { recursive: true });
@@ -1524,6 +2131,8 @@ export function createSourceStackSyncManager() {
           maxAttempts,
           forceHttp11,
           retryDelayMs,
+          refBatchSize,
+          hostProxyHints,
           onProgress,
         });
         return { kind: 'update', ...res };
@@ -1541,6 +2150,8 @@ export function createSourceStackSyncManager() {
         maxAttempts,
         forceHttp11,
         retryDelayMs,
+        refBatchSize,
+        hostProxyHints,
         onProgress,
       });
       return { kind: 'clone', ...res };
@@ -1670,6 +2281,11 @@ export async function apply(ctx, rawConfig = {}) {
     Object.hasOwn(sourcePrefs, 'syncConcurrency')
       ? resolveSyncConcurrency(null, sourcePrefs.syncConcurrency)
       : resolveSyncConcurrency(rawConfig)
+  );
+  const getConfiguredRefBatchSize = () => (
+    Object.hasOwn(sourcePrefs, 'refBatchSize')
+      ? resolveRefBatchSize(null, sourcePrefs.refBatchSize)
+      : resolveRefBatchSize(rawConfig)
   );
   const getEffectiveDir = () => {
     const configured = getConfiguredDirRaw().trim();
@@ -1804,6 +2420,7 @@ export async function apply(ctx, rawConfig = {}) {
                   configuredDir: rawConfiguredDir,
                   resolvedConfiguredDir: expandUserPath(rawConfiguredDir),
                   syncConcurrency: getConfiguredConcurrency(),
+                  refBatchSize: getConfiguredRefBatchSize(),
                   envDir: process.env.ASCEND_SOURCE_STACK_DIR || '',
                   suggestedDir: defaultSuggestedSourceStackDir(),
                   manifestTotal: repoManifest.totalRepos || (repoManifest.repos?.length ?? 0),
@@ -1839,6 +2456,14 @@ export async function apply(ctx, rawConfig = {}) {
                   }
                   patch.syncConcurrency = Math.floor(n);
                 }
+                if (Object.hasOwn(body, 'refBatchSize')) {
+                  const n = Number(body.refBatchSize);
+                  if (!Number.isFinite(n) || n < 1 || n > 5000) {
+                    sendJson(res, 400, { error: 'refBatchSize must be a number between 1 and 5000' });
+                    return;
+                  }
+                  patch.refBatchSize = Math.floor(n);
+                }
                 if (Object.keys(patch).length > 0) {
                   Object.assign(sourcePrefs, patchToolkitPrefs(ctx, 'sourceStack', patch));
                   if (Object.hasOwn(patch, 'sourceStackDir')) {
@@ -1851,6 +2476,7 @@ export async function apply(ctx, rawConfig = {}) {
                   configuredDir: rawConfiguredDir,
                   resolvedConfiguredDir: expandUserPath(rawConfiguredDir),
                   syncConcurrency: getConfiguredConcurrency(),
+                  refBatchSize: getConfiguredRefBatchSize(),
                 });
                 return;
               }
@@ -1866,6 +2492,7 @@ export async function apply(ctx, rawConfig = {}) {
                 const started = syncManager.start({
                   targetDir: body.targetDir || getEffectiveDir(),
                   concurrency: resolveSyncConcurrency(null, body.concurrency ?? getConfiguredConcurrency()),
+                  refBatchSize: resolveRefBatchSize(null, body.refBatchSize ?? getConfiguredRefBatchSize()),
                   mode: body.mode,
                   slugs: Array.isArray(body.slugs) ? body.slugs : undefined,
                 });
