@@ -179,6 +179,25 @@ window.__ModuleLoader__.load({
       return String(template || '').replace(/\{\{(\w+)\}\}/g, (_, k) => String(vars[k] ?? ''));
     }
 
+    function normalizeDirForCompare(p) {
+      let s = String(p || '').trim();
+      if (!s) return '';
+      const isWinPath = /^[a-zA-Z]:/.test(s) || s.includes('\\');
+      if (isWinPath) {
+        s = s.replace(/\//g, '\\');
+        if (s.length > 3) s = s.replace(/\\+$/, '');
+        return s.toLowerCase();
+      }
+      if (s.length > 1) s = s.replace(/\/+$/, '');
+      return s;
+    }
+
+    function sameDirPath(a, b) {
+      const na = normalizeDirForCompare(a);
+      const nb = normalizeDirForCompare(b);
+      return Boolean(na) && na === nb;
+    }
+
     async function apiJson(path, options) {
       if (typeof globalThis.fetch !== 'function') return null;
       const res = await globalThis.fetch(`${API_BASE}${path}`, {
@@ -247,6 +266,7 @@ window.__ModuleLoader__.load({
     }
 
     function SourceStackConfig({ view, t, useSourceStackForm, setField, renderFactorySlot }) {
+      const isPage = view !== 'summary';
       const formState = useSourceStackForm((s) => s) || { status: 'loading', writable: false, value: {} };
       const active = formState.status === 'ready';
       const writable = Boolean(formState.writable);
@@ -261,81 +281,142 @@ window.__ModuleLoader__.load({
       const [status, setStatus] = useState(null);
       const [errorText, setErrorText] = useState(null);
       const autoSavedRef = useRef(null);
+      const mountedRef = useRef(true);
+      const statusReqSeqRef = useRef(0);
+      const pollInFlightRef = useRef(false);
+      const dirDraftRef = useRef(dirDraft);
+      dirDraftRef.current = dirDraft;
+
+      useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+          mountedRef.current = false;
+        };
+      }, []);
 
       const fetchStatus = async (probeDir) => {
-        if (!active) return null;
+        if (!isPage || !active) return null;
+        const seq = ++statusReqSeqRef.current;
         try {
           const qs = probeDir ? `?dir=${encodeURIComponent(probeDir)}` : '';
           const data = await apiJson(`/status${qs}`);
-          if (data) setStatus(data);
+          if (mountedRef.current && seq === statusReqSeqRef.current && data) {
+            setStatus(data);
+          }
           return data;
         } catch (err) {
-          setErrorText(String(err?.message || err));
+          if (mountedRef.current && seq === statusReqSeqRef.current) {
+            setErrorText(String(err?.message || err));
+          }
           return null;
         }
       };
 
       useEffect(() => {
+        if (!isPage) return;
         if (!dirDirty) {
           setDirDraft(configuredDir || status?.envDir || '');
         }
-      }, [configuredDir, status?.envDir, dirDirty]);
+      }, [isPage, configuredDir, status?.envDir, dirDirty]);
 
       useEffect(() => {
+        if (!isPage) return;
         setConcurrency(configuredConcurrency);
-      }, [configuredConcurrency]);
+      }, [isPage, configuredConcurrency]);
 
       useEffect(() => {
-        if (!active) return;
+        if (!isPage || !active) return;
         fetchStatus(configuredDir);
-      }, [active, configuredDir]);
+      }, [isPage, active, configuredDir]);
 
       const sync = status?.sync || { status: 'idle' };
       const isCancelling = sync.status === 'cancelling';
       const isSyncing = sync.status === 'running' || isCancelling;
 
       useEffect(() => {
-        if (!active || !isSyncing) return undefined;
+        if (!isPage || !active || !isSyncing) return undefined;
+        pollInFlightRef.current = false;
         const timer = setInterval(() => {
-          fetchStatus(dirDraft || configuredDir);
+          if (pollInFlightRef.current) return;
+          pollInFlightRef.current = true;
+          Promise.resolve(fetchStatus(dirDraftRef.current || configuredDir)).finally(() => {
+            pollInFlightRef.current = false;
+          });
         }, isCancelling ? 300 : 1000);
-        return () => clearInterval(timer);
-      }, [active, isSyncing, isCancelling, dirDraft, configuredDir]);
+        return () => {
+          clearInterval(timer);
+          pollInFlightRef.current = false;
+        };
+      }, [isPage, active, isSyncing, isCancelling, configuredDir]);
 
       useEffect(() => {
         if (
-          active
-          && writable
-          && sync.status === 'completed'
-          && sync.targetDir
-          && sync.finishedAt
-          && autoSavedRef.current !== sync.finishedAt
+          !isPage
+          || !active
+          || sync.status !== 'completed'
+          || !sync.targetDir
+          || !sync.finishedAt
+          || autoSavedRef.current === sync.finishedAt
         ) {
+          return;
+        }
+        const alreadyConfigured = sameDirPath(configuredDir, sync.targetDir)
+          || (Boolean(configuredDir.trim()) && sameDirPath(status?.resolvedConfiguredDir, sync.targetDir));
+
+        if (!alreadyConfigured) {
+          if (!writable) return;
           autoSavedRef.current = sync.finishedAt;
           setDirDraft(sync.targetDir);
           setDirDirty(false);
           Promise.resolve(setField('sourceStackDir', sync.targetDir))
             .then(() => fetchStatus(sync.targetDir))
             .catch(() => {});
+          return;
         }
-      }, [active, writable, sync.status, sync.targetDir, sync.finishedAt]);
 
-      if (view === 'summary') return null;
+        autoSavedRef.current = sync.finishedAt;
+        if (dirDirty) {
+          setDirDraft(configuredDir || sync.targetDir);
+          setDirDirty(false);
+        }
+        if (!sameDirPath(status?.sourceStack?.path, sync.targetDir)) {
+          fetchStatus(sync.targetDir);
+        }
+      }, [
+        isPage,
+        active,
+        writable,
+        configuredDir,
+        dirDirty,
+        status?.resolvedConfiguredDir,
+        status?.sourceStack?.path,
+        sync.status,
+        sync.targetDir,
+        sync.finishedAt,
+      ]);
+
+      if (!isPage) return null;
       if (!active) {
         return h('div', { className: 'adt-ss-desc' }, t('enableFirst'));
       }
 
       const saveDir = async (nextDir) => {
         if (!writable || saving) return;
+        const trimmed = nextDir.trim();
+        if (sameDirPath(trimmed, configuredDir) || (!trimmed && !configuredDir.trim())) {
+          setDirDirty(false);
+          await fetchStatus(trimmed);
+          return;
+        }
         setSaving(true);
         setErrorText(null);
         try {
-          const ok = await Promise.resolve(setField('sourceStackDir', nextDir.trim()));
+          const ok = await Promise.resolve(setField('sourceStackDir', trimmed));
           if (ok === false) {
             setErrorText(t('saveFailed'));
           } else {
             setDirDirty(false);
-            await fetchStatus(nextDir.trim());
+            await fetchStatus(trimmed);
           }
         } catch {
           setErrorText(t('saveFailed'));
@@ -347,7 +428,7 @@ window.__ModuleLoader__.load({
       const updateConcurrency = async (nextStr) => {
         const nextNum = Number(nextStr) || 16;
         setConcurrency(nextNum);
-        if (!writable) return;
+        if (!writable || nextNum === configuredConcurrency) return;
         try {
           await Promise.resolve(setField('syncConcurrency', nextNum));
         } catch {

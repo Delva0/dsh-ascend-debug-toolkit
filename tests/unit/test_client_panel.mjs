@@ -199,3 +199,282 @@ test('client.js registers Source Stack and JIT Hints plugins.row.config using na
   switches[0].props.onChange(false);
   assert.deepEqual(writes.get('jit-hint'), [['sqliteDbSteer', false]]);
 });
+
+function createStatefulHarness(fetchImpl) {
+  let registered = null;
+  const sandbox = {
+    window: {
+      __ModuleLoader__: {
+        load(spec) {
+          registered = spec;
+        },
+      },
+    },
+    globalThis: { fetch: fetchImpl },
+    fetch: fetchImpl,
+    setInterval,
+    clearInterval,
+  };
+  vm.runInNewContext(clientSrc, sandbox, { filename: 'plugin/client.js' });
+
+  let states = [];
+  let refs = [];
+  let effects = [];
+  let effectCleanups = [];
+  let stateIdx = 0;
+  let refIdx = 0;
+  let effectIdx = 0;
+  let pendingEffects = [];
+  let renderFn = null;
+
+  const depsChanged = (prev, next) => {
+    if (!prev || !next) return true;
+    if (prev.length !== next.length) return true;
+    return next.some((v, i) => !Object.is(v, prev[i]));
+  };
+
+  const fakeReact = {
+    createElement(type, props, ...children) {
+      return { type, props: props || {}, children };
+    },
+    useState(init) {
+      const idx = stateIdx++;
+      if (!(idx in states)) states[idx] = typeof init === 'function' ? init() : init;
+      const setVal = (next) => {
+        const prev = states[idx];
+        const resolved = typeof next === 'function' ? next(prev) : next;
+        if (!Object.is(prev, resolved)) {
+          states[idx] = resolved;
+          if (renderFn) queueMicrotask(renderFn);
+        }
+      };
+      return [states[idx], setVal];
+    },
+    useRef(init) {
+      const idx = refIdx++;
+      if (!(idx in refs)) refs[idx] = { current: init };
+      return refs[idx];
+    },
+    useEffect(cb, deps) {
+      const idx = effectIdx++;
+      const prev = effects[idx];
+      if (!prev || depsChanged(prev.deps, deps)) {
+        effects[idx] = { deps };
+        pendingEffects.push({ idx, cb });
+      }
+    },
+  };
+
+  const fakePrimitives = {
+    Button: (p) => p,
+    Input: (p) => p,
+    Tag: (p) => p,
+    Switch: (p) => p,
+    SegmentedControl: (p) => p,
+  };
+
+  const mod = registered.factory((id) => {
+    if (id === 'react') return fakeReact;
+    if (id === '@deepseek-ai/dsh-client-ui-primitives/client') return fakePrimitives;
+    throw new Error(`Unexpected require: ${id}`);
+  });
+
+  const slots = new Map();
+  const locales = new Map();
+  mod.apply({
+    effect: (fn) => fn(),
+    locale: { register: (ns, dicts) => { locales.set(ns, dicts); return () => {}; } },
+    configForms: { get: () => ({ set: () => true }) },
+    slots: {
+      inject: (_name, fn) => fn(),
+      register: (meta, Comp) => { slots.set(meta.key, { meta, Comp }); return () => {}; },
+    },
+  });
+
+  function mount(Comp, getProps) {
+    states = [];
+    refs = [];
+    effects = [];
+    effectCleanups = [];
+    let lastTree = null;
+    const render = () => {
+      stateIdx = 0;
+      refIdx = 0;
+      effectIdx = 0;
+      pendingEffects = [];
+      lastTree = Comp(getProps());
+      const toRun = pendingEffects;
+      pendingEffects = [];
+      for (const { idx, cb } of toRun) {
+        if (typeof effectCleanups[idx] === 'function') effectCleanups[idx]();
+        effectCleanups[idx] = cb();
+      }
+      return lastTree;
+    };
+    renderFn = render;
+    render();
+    return {
+      rerender: render,
+      unmount: () => {
+        renderFn = null;
+        for (const fn of effectCleanups) {
+          if (typeof fn === 'function') fn();
+        }
+        effectCleanups = [];
+      },
+      getTree: () => lastTree,
+    };
+  }
+
+  return { slots, locales, mount };
+}
+
+async function flushMicrotasks(rounds = 8) {
+  for (let i = 0; i < rounds; i++) {
+    await new Promise((r) => setImmediate(r));
+  }
+}
+
+test('SourceStackConfig does not trigger redundant setField or reload loops after sync completes', async () => {
+  const fetchCalls = [];
+  const makeStatusPayload = ({ configuredDir, resolvedConfiguredDir, targetDir, finishedAt }) => ({
+    configuredDir,
+    resolvedConfiguredDir: resolvedConfiguredDir ?? configuredDir,
+    syncConcurrency: 16,
+    envDir: '',
+    suggestedDir: targetDir,
+    manifestTotal: 96,
+    modelsManifestTotal: 256,
+    missingCount: 0,
+    sourceStack: {
+      path: targetDir,
+      exists: true,
+      isDirectory: true,
+      layout: 'parent',
+      totalRepos: 96,
+      shallowRepos: 0,
+      totalModels: 256,
+      shallowModels: 0,
+    },
+    sync: {
+      status: 'completed',
+      targetDir,
+      total: 1,
+      completed: 1,
+      cloned: 1,
+      updated: 0,
+      repaired: 0,
+      failed: 0,
+      retrying: false,
+      currentRepos: [],
+      failures: [],
+      finishedAt,
+    },
+  });
+
+  // Case 1: Already configured (exact POSIX path) — repeated mounts must emit 0 setField calls and 1 status fetch per mount
+  let currentPayload = makeStatusPayload({
+    configuredDir: '/tmp/dsh-adt-stack',
+    targetDir: '/tmp/dsh-adt-stack',
+    finishedAt: 1797583279190,
+  });
+  const h1 = createStatefulHarness(async (url) => {
+    fetchCalls.push(url);
+    return { ok: true, status: 200, json: async () => currentPayload };
+  });
+  const ssSlot = h1.slots.get('dsh-ascend-debug-toolkit#ascend-source-stack');
+  const en = h1.locales.get('ascendSourceStack.settings').en;
+  const setCalls = [];
+  const makeProps = (configuredDir, view = 'page') => ({
+    view,
+    t: (k) => en[k] || k,
+    useSourceStackForm: (sel) => sel({
+      status: 'ready',
+      writable: true,
+      value: { sourceStackDir: configuredDir, syncConcurrency: 16 },
+    }),
+    setField: (k, v) => {
+      setCalls.push([k, v]);
+      return true;
+    },
+  });
+
+  for (let i = 0; i < 3; i++) {
+    const inst = h1.mount(ssSlot.Comp, () => makeProps('/tmp/dsh-adt-stack'));
+    await flushMicrotasks();
+    inst.unmount();
+  }
+  assert.equal(setCalls.length, 0, 'Must never call setField when configuredDir already equals sync.targetDir');
+  assert.equal(fetchCalls.length, 3, 'Expected exactly 1 /status fetch per mount without extra refetch');
+
+  // Case 2: Windows path casing/slash difference & tilde path resolvedConfiguredDir — 0 setField calls
+  fetchCalls.length = 0;
+  currentPayload = makeStatusPayload({
+    configuredDir: 'C:/Users/Delva/AppData/Local/dsh-ascend-source-stack/',
+    targetDir: 'C:\\Users\\Delva\\AppData\\Local\\dsh-ascend-source-stack',
+    finishedAt: 1797583279191,
+  });
+  let inst = h1.mount(ssSlot.Comp, () => makeProps('C:/Users/Delva/AppData/Local/dsh-ascend-source-stack/'));
+  await flushMicrotasks();
+  inst.unmount();
+  assert.equal(setCalls.length, 0, 'Windows slash/case variant must not trigger setField');
+
+  currentPayload = makeStatusPayload({
+    configuredDir: '~/dsh-ascend-source-stack',
+    resolvedConfiguredDir: '/home/tester/dsh-ascend-source-stack',
+    targetDir: '/home/tester/dsh-ascend-source-stack',
+    finishedAt: 1797583279192,
+  });
+  inst = h1.mount(ssSlot.Comp, () => makeProps('~/dsh-ascend-source-stack'));
+  await flushMicrotasks();
+  inst.unmount();
+  assert.equal(setCalls.length, 0, 'Tilde configuredDir matching resolvedConfiguredDir must not trigger setField');
+
+  // Case 3: Empty configuredDir persists sync.targetDir ONCE, then stops after configuredDir updates
+  let storedDir = '';
+  currentPayload = makeStatusPayload({
+    configuredDir: '',
+    resolvedConfiguredDir: '',
+    targetDir: '/tmp/dsh-adt-first-sync',
+    finishedAt: 1797583279193,
+  });
+  inst = h1.mount(ssSlot.Comp, () => ({
+    view: 'page',
+    t: (k) => en[k] || k,
+    useSourceStackForm: (sel) => sel({
+      status: 'ready',
+      writable: true,
+      value: { sourceStackDir: storedDir, syncConcurrency: 16 },
+    }),
+    setField: (k, v) => {
+      setCalls.push([k, v]);
+      if (k === 'sourceStackDir') {
+        storedDir = v;
+        currentPayload = makeStatusPayload({
+          configuredDir: v,
+          resolvedConfiguredDir: v,
+          targetDir: v,
+          finishedAt: 1797583279193,
+        });
+      }
+      return true;
+    },
+  }));
+  await flushMicrotasks();
+  inst.unmount();
+  assert.deepEqual(setCalls, [['sourceStackDir', '/tmp/dsh-adt-first-sync']]);
+
+  // Simulated remount after profile reload: configuredDir now equals targetDir -> 0 further writes
+  inst = h1.mount(ssSlot.Comp, () => makeProps(storedDir));
+  await flushMicrotasks();
+  inst.unmount();
+  assert.equal(setCalls.length, 1, 'Remount after saving sourceStackDir must not trigger a second write');
+
+  // Case 4: summary view must not issue any fetch or setField calls
+  fetchCalls.length = 0;
+  inst = h1.mount(ssSlot.Comp, () => makeProps('/tmp/dsh-adt-stack', 'summary'));
+  await flushMicrotasks();
+  inst.unmount();
+  assert.equal(fetchCalls.length, 0, 'summary view must not fetch /status');
+  assert.equal(setCalls.length, 1, 'summary view must not call setField');
+});

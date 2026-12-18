@@ -1809,8 +1809,10 @@ export async function apply(ctx, rawConfig = {}) {
                     syncFinishedAt: syncState.finishedAt,
                   };
                 }
+                const rawConfiguredDir = readVolatileString(rawConfig?.sourceStackDir);
                 sendJson(res, 200, {
-                  configuredDir: readVolatileString(rawConfig?.sourceStackDir),
+                  configuredDir: rawConfiguredDir,
+                  resolvedConfiguredDir: expandUserPath(rawConfiguredDir),
                   syncConcurrency: resolveSyncConcurrency(rawConfig),
                   envDir: process.env.ASCEND_SOURCE_STACK_DIR || '',
                   suggestedDir: defaultSuggestedSourceStackDir(),
