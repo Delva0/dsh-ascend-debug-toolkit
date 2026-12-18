@@ -30,9 +30,9 @@ Each tool mounts independently with zero domain-specific system prompts:
 
 ---
 
-## Real-LLM Agent Evaluation (`v1.0.0` Reproducible Baseline)
+## Real-LLM Agent Evaluation (`v1.0.0` Baseline)
 
-> **Version Scope:** All real-LLM agent evaluation and ablation results below were measured on **`v1.0.0`** (offline reproducible baseline where search commands ran via the shell `grep` shim). Subsequent releases (`v1.0.1+`) preserve DSH's native `glob` tool and enhance DSH's native `grep` tool in place rather than restricting them; those post-`v1.0.0` changes are verified via deterministic parity and integration tests rather than re-claiming the `v1.0.0` LLM numbers below.
+> **Version:** All real-LLM evaluation and ablation results below were measured on `v1.0.0`.
 
 ### Fixed Evaluation Setup
 
